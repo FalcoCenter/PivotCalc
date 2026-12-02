@@ -18,3 +18,5 @@ The first build uses Google's official AdMob demo app and banner IDs only. Never
 The website's root `index.html` is the current source reference. The mobile entry file is kept separately so Android-specific native ad integration does not alter the live website.
 
 Build note: GitHub Actions installs npm dependencies without dependency caching; no package-lock.json is required for the workflow.
+
+Android SDK note: CI explicitly installs platform-tools, Android API 36, and build-tools 36.0.0; it does not request the retired `tools` SDK package.
