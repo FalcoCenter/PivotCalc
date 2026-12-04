@@ -72,7 +72,4 @@ jobs:
         run: |
           mkdir -p release
           cp android/app/build/outputs/apk/debug/app-debug.apk release/Pivotcalc.apk
-          gh release create v1.0.0-beta.1 release/Pivotcalc.apk \\
-            --title "Pivotcalc Android v1.0.0 Beta 1" \\
-            --notes "نسخة تجريبية للاختبار من تطبيق Pivotcalc لنظام Android. هذه نسخة Debug وليست إصدارًا نهائيًا للنشر على Google Play." \\
-            --prerelease
+          gh release create v1.0.0-beta.1 release/Pivotcalc.apk --title "Pivotcalc Android v1.0.0 Beta 1" --notes "نسخة تجريبية للاختبار من تطبيق Pivotcalc لنظام Android. هذه نسخة Debug وليست إصدارًا نهائيًا للنشر على Google Play." --prerelease
