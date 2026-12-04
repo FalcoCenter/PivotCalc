@@ -61,7 +61,7 @@ jobs:
       - name: Upload debug APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Pivotcalc-debug-apk
+          name: Pivotcalc-android-beta2-apk
           path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
@@ -72,4 +72,4 @@ jobs:
         run: |
           mkdir -p release
           cp android/app/build/outputs/apk/debug/app-debug.apk release/Pivotcalc.apk
-          gh release create v1.0.0-beta.1 release/Pivotcalc.apk --title "Pivotcalc Android v1.0.0 Beta 1" --notes "نسخة تجريبية للاختبار من تطبيق Pivotcalc لنظام Android. هذه نسخة Debug وليست إصدارًا نهائيًا للنشر على Google Play." --prerelease
+          gh release create v1.0.0-beta.2 release/Pivotcalc.apk --title "Pivotcalc Android v1.0.0 Beta 2" --notes "نسخة تجريبية محدثة من Pivotcalc لنظام Android. تتضمن إضافة أجهزة منفصلة من 1 إلى 24 برجًا، والحساب باللتر/ثانية والمتر المكعب/ساعة والجالون الأمريكي/دقيقة مع وبدون الفاقد. هذه نسخة Debug وليست إصدارًا نهائيًا للنشر على Google Play." --prerelease
