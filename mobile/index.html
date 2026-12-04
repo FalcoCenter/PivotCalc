@@ -1,281 +1,150 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101827">
-  <meta name="description" content="حاسبة مجانية لحساب استهلاك أجهزة الري المحوري باللتر في الثانية والمتر المكعب في الساعة.">
-  <title>حاسبة استهلاك البيفوت</title>
-  <style>
-    :root {
-      color-scheme: dark;
-      --bg:#0b1220; --panel:#111c2e; --panel-soft:#17243a;
-      --line:#293a53; --text:#edf4ff; --muted:#9fb0c7;
-      --blue:#38bdf8; --green:#34d399; --gold:#f5c76b; --danger:#fca5a5;
-    }
-    * { box-sizing:border-box; }
-    body {
-      margin:0; min-height:100vh; padding:20px;
-      background:radial-gradient(circle at top right,#172b45 0,#0b1220 48%,#080e19 100%);
-      color:var(--text); font-family:Tahoma,Arial,sans-serif;
-    }
-    .container { max-width:920px; margin:0 auto; }
-    .hero {
-      padding:24px; border:1px solid var(--line); border-radius:22px;
-      background:linear-gradient(125deg,#172b45,#101827); margin-bottom:18px;
-    }
-    .brand { display:flex; align-items:center; gap:14px; }
-    .logo {
-      width:54px; height:54px; border-radius:17px; display:grid; place-items:center;
-      background:#12314a; color:var(--blue); font-size:28px; flex:none;
-    }
-    h1 { font-size:clamp(23px,4vw,32px); margin:0 0 7px; }
-    .subtitle { color:var(--muted); margin:0; line-height:1.8; font-size:14px; }
-    .panel {
-      background:var(--panel); border:1px solid var(--line);
-      border-radius:18px; padding:20px; margin:16px 0;
-    }
-    h2 { font-size:18px; margin:0 0 16px; }
-    label { display:block; color:var(--muted); font-size:13px; margin-bottom:8px; }
-    input {
-      width:100%; background:#0c1626; border:1px solid var(--line); border-radius:11px;
-      padding:13px; color:var(--text); font:inherit; outline:none;
-    }
-    input:focus { border-color:var(--blue); box-shadow:0 0 0 2px #38bdf822; }
-    input[type=number] { text-align:center; font-size:18px; font-weight:bold; }
-    .name-field { max-width:460px; }
-    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
-    .pivot-card { background:var(--panel-soft); border:1px solid var(--line); border-radius:14px; padding:14px; }
-    .pivot-head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; font-weight:bold; }
-    .rate { color:var(--blue); font-size:12px; font-weight:normal; white-space:nowrap; }
-    .count-row { display:flex; gap:8px; align-items:center; }
-    .step {
-      width:43px; height:43px; border:1px solid var(--line); border-radius:10px;
-      background:#20314a; color:var(--text); font-size:22px; cursor:pointer;
-    }
-    .step:hover { border-color:var(--blue); }
-    .count-row input { min-width:0; }
-    .actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; }
-    button { font:inherit; }
-    .primary {
-      flex:1; min-width:180px; border:0; border-radius:12px; padding:14px 20px;
-      background:var(--blue); color:#062033; font-weight:bold; cursor:pointer;
-    }
-    .secondary {
-      border:1px solid var(--line); border-radius:12px; padding:13px 18px;
-      background:transparent; color:var(--muted); cursor:pointer;
-    }
-    button:focus-visible { outline:2px solid var(--gold); outline-offset:3px; }
-    .message { min-height:21px; margin-top:9px; color:var(--danger); font-size:13px; }
-    .results { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
-    .result {
-      background:#0c1728; border:1px solid var(--line); border-radius:14px; padding:17px;
-    }
-    .result h3 { margin:0 0 12px; color:var(--muted); font-size:14px; }
-    .value { font-size:clamp(25px,5vw,36px); color:var(--green); font-weight:bold; direction:ltr; text-align:right; }
-    .unit { color:var(--muted); font-size:13px; margin-top:5px; }
-    .details { color:var(--muted); font-size:13px; line-height:2; margin-top:15px; overflow-wrap:anywhere; }
-    footer { text-align:center; color:#74869f; font-size:12px; padding:20px 8px; line-height:1.8; }
-    body.native-app { padding-bottom:120px; }
-    @media(max-width:560px) {
-      body { padding:12px; } .hero { padding:18px; } .panel { padding:15px; }
-      .grid,.results { grid-template-columns:1fr; } .logo { width:48px;height:48px; }
-      .actions { flex-direction:column; } .primary,.secondary { width:100%; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102f3b">
+<meta name="description" content="Pivotcalc - حاسبة تصرف أجهزة الري المحوري.">
+<title>Pivotcalc | حاسبة الري المحوري</title>
+<style>
+:root{color-scheme:dark;--bg:#081a22;--panel:#102b35;--line:#28515a;--text:#edf7f2;--muted:#a8c2bd;--blue:#55c7e8;--green:#71c982;--gold:#e9bd61;--soil:#a87951;--danger:#ff9d91}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:15px;background:radial-gradient(ellipse at 8% 8%,#173e49 0,transparent 34%),radial-gradient(ellipse at 92% 28%,#183b2d 0,transparent 30%),linear-gradient(145deg,#071820,#0a2229 55%,#171f1d);color:var(--text);font-family:Tahoma,Arial,sans-serif}
+.container{max-width:850px;margin:0 auto}
+.hero{padding:21px;margin-bottom:15px;border:1px solid #32616a;border-radius:21px;background:linear-gradient(120deg,#123b49,#12352f 62%,#3b3020)}
+.brand{display:flex;align-items:center;gap:13px}.logo{width:53px;height:53px;border-radius:17px;display:grid;place-items:center;background:linear-gradient(145deg,#68d1eb,#287c91);color:#06232b;font-size:28px;flex:none}
+.eyebrow{color:var(--gold);font-size:10px;font-weight:bold;letter-spacing:1px;margin-bottom:6px}h1{font-size:clamp(23px,5vw,31px);margin:0 0 7px}.subtitle{color:#d0e6df;margin:0;line-height:1.8;font-size:13px}
+.panel{background:linear-gradient(145deg,#102b35ed,#102a2de8);border:1px solid var(--line);border-radius:18px;padding:17px;margin:14px 0;box-shadow:0 10px 30px #0002}
+h2{font-size:17px;margin:0 0 7px}.note{color:var(--muted);font-size:12px;line-height:1.8;margin:0 0 14px}
+label{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}
+input,select{width:100%;min-width:0;background:#091e27;border:1px solid #315761;border-radius:11px;padding:12px;color:var(--text);font:inherit;outline:none}
+input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #55c7e822}
+.name-field{max-width:450px}
+.device-list{display:grid;gap:10px}
+.device-row{display:grid;grid-template-columns:minmax(0,1fr) 120px 40px;gap:9px;align-items:end;padding:11px;border:1px solid #31535a;border-radius:14px;background:linear-gradient(100deg,#142f37,#183a32)}
+.device-title{color:#e7f4ee;font-weight:bold;font-size:13px;margin-bottom:7px}.device-hint{color:#8fbab3;font-size:10px;margin-top:5px}
+.remove-device{width:40px;height:42px;border:1px solid #8d5148;border-radius:10px;background:#482d2b;color:#ffc0b4;font-size:21px}
+.toolbar{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+button{font:inherit;cursor:pointer;transition:filter .15s ease}button:active{filter:brightness(.9)}
+.btn{border:0;border-radius:11px;padding:13px 16px;font-weight:bold}
+.add-btn{background:linear-gradient(135deg,#76d28a,#399b62);color:#08251a}
+.calculate-btn{flex:1;min-width:150px;background:linear-gradient(135deg,#67d2eb,#2699b9);color:#06232d}
+.reset-btn{background:#273d3b;color:#e5d5b4;border:1px solid #8b7046}
+.message{min-height:20px;margin-top:9px;color:var(--danger);font-size:12px}
+.empty-state{padding:18px;border:1px dashed #42666b;border-radius:12px;text-align:center;color:#9dbab4;font-size:12px;line-height:1.8;background:#0a2028}
+.results-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.result-card{border-radius:14px;padding:14px;background:#0a2028;border:1px solid #31515a}
+.result-card.with-loss{border-color:#8d7548;background:linear-gradient(145deg,#172f2c,#302b20)}
+.result-card h3{margin:0 0 5px;font-size:14px;color:#d9e9e2}.with-loss h3{color:#f1d28e}
+.result-caption{color:var(--muted);font-size:10px;margin-bottom:11px}
+.metric{padding:8px 0;border-top:1px solid #ffffff16}.metric:first-of-type{border-top:0}
+.metric-label{color:#9fbdb7;font-size:11px;margin-bottom:4px}
+.metric-value{color:var(--blue);font-size:clamp(21px,5vw,28px);font-weight:bold;direction:ltr;text-align:right}
+.with-loss .metric-value{color:var(--gold)}.metric-unit{color:#9fbdb7;font-size:10px;margin-top:2px}
+.details{color:var(--muted);font-size:12px;line-height:2;margin-top:12px;overflow-wrap:anywhere}
+.assumption{margin-top:11px;padding:10px 12px;border-right:3px solid var(--soil);background:#49362233;color:#d5c1a9;font-size:11px;line-height:1.8;border-radius:8px}
+footer{text-align:center;color:#91aaa3;font-size:11px;padding:16px 8px 18px;line-height:1.8}
+body.native-app{padding-bottom:100px}
+@media(max-width:560px){body{padding:10px}.hero{padding:17px}.panel{padding:14px}.results-grid{grid-template-columns:1fr}.device-row{grid-template-columns:minmax(0,1fr) 104px 38px;gap:7px;padding:9px}.remove-device{width:38px}.toolbar{gap:8px}.btn{padding:12px 13px}}
+@media(max-width:360px){.device-row{grid-template-columns:minmax(0,1fr) 92px 36px;gap:5px}.remove-device{width:36px}select{font-size:12px;padding:10px 6px}}
+</style>
 </head>
 <body>
 <main class="container">
-  <header class="hero">
-    <div class="brand">
-      <div class="logo" aria-hidden="true">💧</div>
-      <div>
-        <h1>حاسبة استهلاك البيفوت</h1>
-        <p class="subtitle">أداة مساعدة لمشغّل الري المحوري لحساب التصرف الذي تحتاجه أجهزة الري حسب عدد الأبراج والأجهزة العاملة.</p>
-      </div>
-    </div>
-  </header>
-
-  <section class="panel" aria-labelledby="user-heading">
-    <h2 id="user-heading">بيانات المستخدم</h2>
-    <div class="name-field">
-      <label for="username">اسم المشغّل</label>
-      <input id="username" type="text" maxlength="70" autocomplete="name" placeholder="اكتب اسمك (اختياري)">
-    </div>
-  </section>
-
-  <section class="panel" aria-labelledby="pivots-heading">
-    <h2 id="pivots-heading">أعداد أجهزة الري</h2>
-    <div class="grid" id="pivotGrid"></div>
-    <div class="actions">
-      <button class="primary" id="calculateButton" type="button">احسب الاستهلاك</button>
-      <button class="secondary" id="resetButton" type="button">تصفير الحاسبة</button>
-    </div>
-    <div class="message" id="message" role="alert" aria-live="polite"></div>
-  </section>
-
-  <section class="panel" aria-labelledby="results-heading" aria-live="polite">
-    <h2 id="results-heading">نتيجة الحساب</h2>
-    <div class="results">
-      <article class="result">
-        <h3>الاستهلاك بدون إضافة الفاقد</h3>
-        <div class="value" id="baseLs">—</div>
-        <div class="unit">لتر/ثانية (L/s)</div>
-        <div class="unit" id="baseM3">— م³/ساعة</div>
-      </article>
-      <article class="result">
-        <h3>الاستهلاك شامل الفاقد الإضافي</h3>
-        <div class="value" id="totalLs">—</div>
-        <div class="unit">لتر/ثانية (L/s)</div>
-        <div class="unit" id="totalM3">— م³/ساعة</div>
-      </article>
-    </div>
-    <div class="details" id="details">أدخل أعداد الأجهزة ثم اضغط «احسب الاستهلاك» لعرض النتائج.</div>
-  </section>
-
-  <footer>
-    حاسبة استهلاك البيفوت · مجانية للاستخدام<br>
-    النتائج تقدير للتصرف وفق القيم المدخلة، ولا تمثل حسابًا لضغط التشغيل.
-  </footer>
+<header class="hero"><div class="brand"><div class="logo" aria-hidden="true">💧</div><div><div class="eyebrow">FALCO CENTER · IRRIGATION TOOLS</div><h1>Pivotcalc</h1><p class="subtitle">حاسبة تصرف أجهزة الري المحوري — أضف أجهزتك وحدد عدد الأبراج واحصل على التصرف التقديري.</p></div></div></header>
+<section class="panel"><h2>بيانات التشغيل</h2><p class="note">اسم المشغّل اختياري ويظهر في ملخص الحساب.</p><div class="name-field"><label for="username">اسم المشغّل</label><input id="username" type="text" maxlength="70" placeholder="اكتب اسم المشغّل (اختياري)"></div></section>
+<section class="panel"><h2>تكوين أجهزة الري</h2><p class="note">أضف كل جهاز منفصلًا واختر عدد الأبراج من 1 إلى 24 برجًا.</p><div class="device-list" id="deviceList"><div class="empty-state" id="emptyState">لم تتم إضافة أجهزة بعد.<br>اضغط «إضافة جهاز» للبدء.</div></div><div class="toolbar"><button class="btn add-btn" id="addDeviceButton" type="button">＋ إضافة جهاز</button></div><div class="toolbar"><button class="btn calculate-btn" id="calculateButton" type="button">احسب التصرف</button><button class="btn reset-btn" id="resetButton" type="button">↺ تصفير</button></div><div class="message" id="message" role="alert" aria-live="polite"></div></section>
+<section class="panel" aria-live="polite"><h2>نتائج التصرف</h2><p class="note">قارن التصرف الأساسي بالتصرف بعد إضافة الفاقد التقديري.</p><div class="results-grid">
+<article class="result-card"><h3>بدون فاقد</h3><div class="result-caption">التصرف الأساسي للأجهزة</div>
+<div class="metric"><div class="metric-label">لتر في الثانية</div><div class="metric-value" id="baseLs">—</div><div class="metric-unit">L/s</div></div>
+<div class="metric"><div class="metric-label">متر مكعب في الساعة</div><div class="metric-value" id="baseM3">—</div><div class="metric-unit">m³/h</div></div>
+<div class="metric"><div class="metric-label">جالون أمريكي في الدقيقة</div><div class="metric-value" id="baseGpm">—</div><div class="metric-unit">US GPM</div></div></article>
+<article class="result-card with-loss"><h3>شامل الفاقد</h3><div class="result-caption">التصرف الأساسي + الفاقد لكل جهاز</div>
+<div class="metric"><div class="metric-label">لتر في الثانية</div><div class="metric-value" id="totalLs">—</div><div class="metric-unit">L/s</div></div>
+<div class="metric"><div class="metric-label">متر مكعب في الساعة</div><div class="metric-value" id="totalM3">—</div><div class="metric-unit">m³/h</div></div>
+<div class="metric"><div class="metric-label">جالون أمريكي في الدقيقة</div><div class="metric-value" id="totalGpm">—</div><div class="metric-unit">US GPM</div></div></article>
+</div><div class="details" id="details">أضف جهازًا واحدًا على الأقل ثم اضغط «احسب التصرف».</div><div class="assumption">أساس التقدير: 10 لتر/ثانية لكل برج، مع إضافة 5 لتر/ثانية فاقدًا تقديريًا لكل جهاز، وليس لكل برج. الفاقد افتراض تشغيلي وليس قياسًا فعليًا.</div></section>
+<footer>Pivotcalc · أداة مساعدة لتقدير تصرف أجهزة الري المحوري<br>النتائج تقديرية ولا تغني عن قياس التصرف الفعلي أو مراجعة التصميم الهيدروليكي.</footer>
 </main>
-
 <script type="module">
 import { Capacitor } from '@capacitor/core';
 import { AdMob, AdmobConsentStatus, BannerAdSize, BannerAdPosition } from '@capacitor-community/admob';
-
 (() => {
-  "use strict";
-  // الاستهلاك الأساسي = عدد الأبراج × 10 لتر/ثانية.
-  // الفاقد الإضافي = 5 لتر/ثانية لكل جهاز، وليس لكل برج.
-  const LITERS_PER_TOWER = 10;
-  const LOSS_PER_DEVICE = 5;
-  const TOWER_OPTIONS = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
-
-  const grid = document.getElementById("pivotGrid");
-  const message = document.getElementById("message");
-  const numberFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
-
-  function format(value) {
-    return numberFormat.format(Number(value.toFixed(2)));
-  }
-
-  TOWER_OPTIONS.forEach((towerCount) => {
-    const card = document.createElement("div");
-    card.className = "pivot-card";
-    card.innerHTML = `
-      <div class="pivot-head">
-        <span>${towerCount} برج</span>
-        <span class="rate">${towerCount * LITERS_PER_TOWER} لتر/ث للجهاز</span>
-      </div>
-      <div class="count-row">
-        <button class="step decrease" type="button" aria-label="تقليل عدد أجهزة ${towerCount} برج">−</button>
-        <input type="number" min="0" max="999" step="1" value="0"
-          inputmode="numeric" data-towers="${towerCount}"
-          aria-label="عدد أجهزة ${towerCount} برج">
-        <button class="step increase" type="button" aria-label="زيادة عدد أجهزة ${towerCount} برج">+</button>
-      </div>`;
-    const input = card.querySelector("input");
-    card.querySelector(".decrease").addEventListener("click", () => {
-      input.value = Math.max(0, (Number.parseInt(input.value, 10) || 0) - 1);
-    });
-    card.querySelector(".increase").addEventListener("click", () => {
-      input.value = Math.min(999, (Number.parseInt(input.value, 10) || 0) + 1);
-    });
-    grid.appendChild(card);
-  });
-
-  function showResults() {
-    message.textContent = "";
-    let baseFlow = 0;
-    let deviceCount = 0;
-    const breakdown = [];
-
-    for (const input of grid.querySelectorAll("[data-towers]")) {
-      const count = Number(input.value);
-      if (!Number.isInteger(count) || count < 0 || count > 999) {
-        message.textContent = "من فضلك أدخل عددًا صحيحًا من 0 إلى 999 لكل نوع من الأجهزة.";
-        input.focus();
-        return;
-      }
-      const towers = Number(input.dataset.towers);
-      const perDevice = towers * LITERS_PER_TOWER;
-      baseFlow += count * perDevice;
-      deviceCount += count;
-      if (count > 0) {
-        breakdown.push(`${count} جهاز × ${towers} برج = ${format(count * perDevice)} لتر/ث`);
-      }
-    }
-
-    if (deviceCount === 0) {
-      message.textContent = "أدخل جهازًا واحدًا على الأقل حتى يمكن حساب الاستهلاك.";
-      return;
-    }
-
-    const addedLoss = deviceCount * LOSS_PER_DEVICE;
-    const totalFlow = baseFlow + addedLoss;
-
-    document.getElementById("baseLs").textContent = format(baseFlow);
-    document.getElementById("baseM3").textContent = `${format(baseFlow * 3.6)} م³/ساعة`;
-    document.getElementById("totalLs").textContent = format(totalFlow);
-    document.getElementById("totalM3").textContent = `${format(totalFlow * 3.6)} م³/ساعة`;
-
-    const operatorName = document.getElementById("username").value.trim();
-    const safeName = operatorName || "غير محدد";
-    const details = document.getElementById("details");
-    details.replaceChildren();
-
-    const lines = [
-      `اسم المشغّل: ${safeName}`,
-      `إجمالي عدد الأجهزة: ${deviceCount} جهاز`,
-      ...breakdown,
-      `الفاقد المضاف: ${format(addedLoss)} لتر/ث (${deviceCount} جهاز × 5)`,
-      `التصرف شامل الفاقد: ${format(totalFlow)} لتر/ث`
-    ];
-    lines.forEach((line, index) => {
-      if (index) details.appendChild(document.createElement("br"));
-      details.appendChild(document.createTextNode(line));
-    });
-  }
-
-  document.getElementById("calculateButton").addEventListener("click", showResults);
-  document.getElementById("resetButton").addEventListener("click", () => {
-    document.getElementById("username").value = "";
-    grid.querySelectorAll("[data-towers]").forEach((input) => { input.value = "0"; });
-    ["baseLs", "baseM3", "totalLs", "totalM3"].forEach((id) => {
-      document.getElementById(id).textContent = "—";
-    });
-    document.getElementById("details").textContent =
-      "أدخل أعداد الأجهزة ثم اضغط «احسب الاستهلاك» لعرض النتائج.";
-    message.textContent = "";
-  });
-})();
-
-async function initializeBannerAds() {
-  if (!Capacitor.isNativePlatform()) return;
-  document.body.classList.add('native-app');
-  try {
-    let consentInfo = await AdMob.requestConsentInfo();
-    if (
-      consentInfo.isConsentFormAvailable &&
-      consentInfo.status === AdmobConsentStatus.REQUIRED
-    ) {
-      consentInfo = await AdMob.showConsentForm();
-    }
-    if (!consentInfo.canRequestAds) return;
-
-    await AdMob.initialize();
-    await AdMob.showBanner({
-      adId: 'ca-app-pub-3940256099942544/6300978111',
-      adSize: BannerAdSize.ADAPTIVE_BANNER,
-      position: BannerAdPosition.BOTTOM_CENTER,
-      margin: 0
-    });
-  } catch (error) {
-    console.warn('AdMob banner is not available:', error);
-  }
+"use strict";
+const LITERS_PER_TOWER=10,LOSS_PER_DEVICE=5,MAX_TOWERS=24,LS_TO_GPM=15.850323141;
+const list=document.getElementById("deviceList"),message=document.getElementById("message");
+const fmt=new Intl.NumberFormat("en-US",{maximumFractionDigits:2});
+const format=value=>fmt.format(Number(value.toFixed(2)));
+let counter=0;
+function clearResults(){
+["baseLs","baseM3","baseGpm","totalLs","totalM3","totalGpm"].forEach(id=>document.getElementById(id).textContent="—");
+document.getElementById("details").textContent="أضف جهازًا واحدًا على الأقل ثم اضغط «احسب التصرف».";
 }
-
-window.addEventListener('load', initializeBannerAds);
+function updateEmpty(){
+let empty=document.getElementById("emptyState");
+if(list.querySelectorAll(".device-row").length===0&&!empty){
+empty=document.createElement("div");empty.className="empty-state";empty.id="emptyState";
+empty.append("لم تتم إضافة أجهزة بعد.");empty.appendChild(document.createElement("br"));empty.append("اضغط «إضافة جهاز» للبدء.");list.appendChild(empty);
+}else if(empty&&list.querySelectorAll(".device-row").length>0)empty.remove();
+}
+function renumber(){
+list.querySelectorAll(".device-row").forEach((row,index)=>{
+const number=index+1;row.querySelector(".device-title").textContent="الجهاز رقم "+number;
+row.querySelector("select").setAttribute("aria-label","عدد أبراج الجهاز رقم "+number);
+row.querySelector(".remove-device").setAttribute("aria-label","حذف الجهاز رقم "+number);
+});
+}
+function addDevice(){
+counter++;const row=document.createElement("div");row.className="device-row";
+const info=document.createElement("div"),title=document.createElement("div"),hint=document.createElement("div");
+title.className="device-title";title.textContent="الجهاز رقم "+counter;
+hint.className="device-hint";hint.textContent="10 لتر/ث لكل برج قبل الفاقد";info.append(title,hint);
+const field=document.createElement("div"),label=document.createElement("label"),select=document.createElement("select");
+label.textContent="عدد الأبراج";select.setAttribute("aria-label","عدد أبراج الجهاز رقم "+counter);
+for(let n=1;n<=MAX_TOWERS;n++){const option=document.createElement("option");option.value=String(n);option.textContent=n+" برج";select.appendChild(option);}
+select.value="8";field.append(label,select);
+const remove=document.createElement("button");remove.type="button";remove.className="remove-device";remove.textContent="×";remove.setAttribute("aria-label","حذف الجهاز رقم "+counter);
+remove.addEventListener("click",()=>{row.remove();renumber();updateEmpty();clearResults();message.textContent="";});
+row.append(info,field,remove);list.appendChild(row);updateEmpty();clearResults();message.textContent="";
+}
+function calculate(){
+message.textContent="";const rows=[...list.querySelectorAll(".device-row")];
+if(rows.length===0){message.textContent="أضف جهازًا واحدًا على الأقل قبل الحساب.";return;}
+let base=0,towersTotal=0;const breakdown=[];
+for(let i=0;i<rows.length;i++){
+const towers=Number(rows[i].querySelector("select").value);
+if(!Number.isInteger(towers)||towers<1||towers>MAX_TOWERS){message.textContent="اختر عدد أبراج صحيحًا لكل جهاز.";return;}
+base+=towers*LITERS_PER_TOWER;towersTotal+=towers;
+breakdown.push("الجهاز "+(i+1)+": "+towers+" برج = "+format(towers*LITERS_PER_TOWER)+" لتر/ث");
+}
+const count=rows.length,loss=count*LOSS_PER_DEVICE,total=base+loss;
+const values={baseLs:base,baseM3:base*3.6,baseGpm:base*LS_TO_GPM,totalLs:total,totalM3:total*3.6,totalGpm:total*LS_TO_GPM};
+Object.entries(values).forEach(([id,value])=>document.getElementById(id).textContent=format(value));
+const lines=["إجمالي الأجهزة: "+count+" جهاز","إجمالي الأبراج: "+towersTotal+" برج",...breakdown,"الفاقد المضاف: "+format(loss)+" لتر/ث ("+count+" × 5)","التصرف شامل الفاقد: "+format(total)+" لتر/ث"];
+const name=document.getElementById("username").value.trim();if(name)lines.unshift("اسم المشغّل: "+name);
+const details=document.getElementById("details");details.replaceChildren();
+lines.forEach((line,index)=>{if(index)details.appendChild(document.createElement("br"));details.appendChild(document.createTextNode(line));});
+}
+document.getElementById("addDeviceButton").addEventListener("click",addDevice);
+document.getElementById("calculateButton").addEventListener("click",calculate);
+document.getElementById("resetButton").addEventListener("click",()=>{
+list.replaceChildren();counter=0;document.getElementById("username").value="";
+updateEmpty();clearResults();message.textContent="";
+});
+updateEmpty();
+})();
+async function initializeBannerAds(){
+if(!Capacitor.isNativePlatform())return;
+document.body.classList.add("native-app");
+try{
+let consent=await AdMob.requestConsentInfo();
+if(consent.isConsentFormAvailable&&consent.status===AdmobConsentStatus.REQUIRED)consent=await AdMob.showConsentForm();
+if(!consent.canRequestAds)return;
+await AdMob.initialize();
+await AdMob.showBanner({adId:"ca-app-pub-3940256099942544/6300978111",adSize:BannerAdSize.ADAPTIVE_BANNER,position:BannerAdPosition.BOTTOM_CENTER,margin:0});
+}catch(error){console.warn("AdMob banner is not available:",error);}
+}
+window.addEventListener("load",initializeBannerAds);
 </script>
 </body>
 </html>
