@@ -107,6 +107,9 @@
     }
     .app-download-link:hover { filter:brightness(1.07); }
     .app-status { margin-top:9px; color:#f5d58a; font-size:11px; line-height:1.7; }
+    .developer-credit { margin-top:12px; display:flex; justify-content:center; align-items:center; gap:6px; direction:ltr; }
+    .developer-credit span { color:#8796aa; font-size:11px; letter-spacing:.2px; }
+    .developer-credit strong { color:#f5c76b; font-size:12px; letter-spacing:.35px; font-weight:700; }
     @media(max-width:560px) {
       .app-download { grid-template-columns:1fr; text-align:center; padding:20px 16px; }
       .app-points { justify-content:center; }
@@ -152,10 +155,10 @@
       <div class="app-icon" aria-hidden="true">💧</div>
       <div class="app-name">Pivotcalc</div>
       <div class="app-platform">تطبيق Android · إصدار تجريبي</div>
-      <a class="app-download-link" href="https://github.com/FalcoCenter/PivotCalc/releases" target="_blank" rel="noopener">
-        استعراض إصدارات التطبيق
+      <a class="app-download-link" href="https://github.com/FalcoCenter/PivotCalc/releases/latest/download/Pivotcalc.apk" download>
+        ⬇ تنزيل التطبيق APK
       </a>
-      <div class="app-status">رابط تنزيل APK المباشر سيُفعّل بعد نشر حزمة الاختبار المعتمدة.</div>
+      <div class="app-status">سيبدأ تنزيل ملف Android مباشرة بعد نشر الإصدار الرسمي.</div>
     </div>
   </section>
 
@@ -199,6 +202,7 @@
   <footer>
     حاسبة استهلاك البيفوت · مجانية للاستخدام<br>
     النتائج تقدير للتصرف وفق القيم المدخلة، ولا تمثل حسابًا لضغط التشغيل.
+    <div class="developer-credit"><span>Implemented by</span><strong>Falco-center</strong></div>
   </footer>
 </main>
 
