@@ -567,9 +567,6 @@
     const quantityPicker = createNumberWheel(1, MAX_DEVICE_COUNT, 1,
       "عدد الأجهزة في المجموعة " + deviceCounter);
     quantityPicker.hiddenValue.className = "device-quantity";
-    const quantityHint = document.createElement("div");
-    quantityHint.className = "wheel-hint";
-    quantityHint.textContent = "اسحب لأعلى أو لأسفل للاختيار";
     quantityField.append(quantityLabel, quantityPicker.trigger, quantityPicker.hiddenValue);
 
     const towersField = document.createElement("div");
@@ -579,9 +576,6 @@
     const towersPicker = createNumberWheel(1, MAX_TOWERS, 8,
       "عدد الأبراج لكل جهاز في المجموعة " + deviceCounter);
     towersPicker.hiddenValue.className = "tower-select";
-    const towersHint = document.createElement("div");
-    towersHint.className = "wheel-hint";
-    towersHint.textContent = "اسحب لأعلى أو لأسفل للاختيار";
     towersField.append(towersLabel, towersPicker.trigger, towersPicker.hiddenValue);
 
     const remove = document.createElement("button");
