@@ -78,37 +78,29 @@
       background:linear-gradient(180deg,#071a22,#0d2830 48%,#071a22);
       position:relative; outline:none; touch-action:pan-y;
     }
-    .picker-backdrop {
-      position:fixed; inset:0; z-index:1000; display:grid; place-items:center;
-      padding:18px; background:rgba(2,10,17,.48); backdrop-filter:blur(12px) saturate(145%);
-      -webkit-backdrop-filter:blur(12px) saturate(145%);
-      opacity:0; visibility:hidden; pointer-events:none;
-      transition:opacity .28s ease,visibility .28s ease;
+    .number-picker-wrap { position:relative; width:100%; }
+    .inline-picker {
+      position:absolute; z-index:30; top:calc(100% + 7px); right:0; width:min(100%,260px);
+      padding:12px; border:1px solid rgba(177,225,230,.42); border-radius:17px;
+      background:linear-gradient(145deg,rgba(44,91,101,.94),rgba(12,37,49,.96) 58%,rgba(81,66,43,.93));
+      -webkit-backdrop-filter:blur(22px) saturate(155%); backdrop-filter:blur(22px) saturate(155%);
+      box-shadow:0 18px 42px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.18);
+      opacity:0; visibility:hidden; pointer-events:none; transform:translateY(-7px) scale(.98);
+      filter:blur(3px); transition:opacity .2s ease,transform .2s ease,filter .2s ease,visibility .2s ease;
     }
-    .picker-backdrop.is-open { opacity:1; visibility:visible; pointer-events:auto; }
-    .picker-dialog {
-      width:min(100%,350px); padding:20px; border:1px solid rgba(177,225,230,.42); border-radius:25px;
-      background:linear-gradient(145deg,rgba(44,91,101,.72),rgba(12,37,49,.78) 58%,rgba(81,66,43,.62));
-      -webkit-backdrop-filter:blur(24px) saturate(155%); backdrop-filter:blur(24px) saturate(155%);
-      box-shadow:0 28px 90px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.18),0 0 35px rgba(85,199,232,.08);
-      transform:translateY(18px) scale(.94); opacity:0; filter:blur(5px);
-      transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .3s ease,filter .3s ease;
-    }
-    .picker-backdrop.is-open .picker-dialog { transform:translateY(0) scale(1); opacity:1; filter:blur(0); }
-    .picker-dialog .number-wheel {
-      border-color:rgba(167,220,224,.35);
+    .inline-picker.is-open { opacity:1; visibility:visible; pointer-events:auto; transform:translateY(0) scale(1); filter:blur(0); }
+    .inline-picker .number-wheel {
+      height:160px; border-color:rgba(167,220,224,.35);
       background:linear-gradient(180deg,rgba(4,24,33,.54),rgba(25,68,75,.48) 48%,rgba(4,24,33,.54));
       box-shadow:inset 0 1px 12px rgba(0,0,0,.2);
     }
-    .picker-title { margin:0 0 5px; text-align:center; color:#f2d28c; font-size:16px; }
-    .picker-subtitle { margin:0 0 14px; text-align:center; color:#9ebbb3; font-size:11px; }
-    .picker-actions { display:flex; gap:9px; margin-top:14px; }
-    .picker-actions button { flex:1; border:0; border-radius:10px; padding:11px; font-weight:bold; cursor:pointer; }
+    .picker-title { margin:0 0 5px; text-align:center; color:#f2d28c; font-size:13px; }
+    .picker-subtitle { margin:0 0 9px; text-align:center; color:#b4cbc4; font-size:10px; }
+    .picker-actions { display:flex; gap:8px; margin-top:9px; }
+    .picker-actions button { flex:1; border:0; border-radius:9px; padding:9px; font-size:12px; font-weight:bold; cursor:pointer; }
     .picker-confirm { background:linear-gradient(135deg,#76d28a,#399b62); color:#08251a; }
     .picker-cancel { background:#273d3b; color:#e5d5b4; border:1px solid #8b7046 !important; }
-    @media(prefers-reduced-motion:reduce) {
-      .picker-backdrop,.picker-dialog { transition:none; }
-    }
+    @media(prefers-reduced-motion:reduce) { .inline-picker { transition:none; } }
     .number-wheel::-webkit-scrollbar { display:none; }
     .number-wheel:focus-visible { border-color:var(--blue); box-shadow:0 0 0 3px #55c7e822; }
     .wheel-options { padding:80px 0; }
@@ -523,55 +515,41 @@
     } catch (_) {}
   }
 
-  const pickerBackdrop = document.createElement("div");
-  pickerBackdrop.className = "picker-backdrop";
-  pickerBackdrop.innerHTML = '<section class="picker-dialog" role="dialog" aria-modal="true" aria-labelledby="pickerTitle"><h3 class="picker-title" id="pickerTitle">اختر الرقم</h3><p class="picker-subtitle">اسحب لأعلى أو لأسفل ثم اضغط تم</p><div class="picker-wheel-slot"></div><div class="picker-actions"><button type="button" class="picker-cancel">إلغاء</button><button type="button" class="picker-confirm">تم الاختيار</button></div></section>';
-  document.body.appendChild(pickerBackdrop);
-  const pickerSlot = pickerBackdrop.querySelector(".picker-wheel-slot");
-  const pickerTitle = pickerBackdrop.querySelector("#pickerTitle");
-  const pickerConfirm = pickerBackdrop.querySelector(".picker-confirm");
-  const pickerCancel = pickerBackdrop.querySelector(".picker-cancel");
   let activePicker = null;
 
   function closePicker(save) {
     if (!activePicker) return;
-    const { wheel, hiddenValue, trigger, originalParent, startValue } = activePicker;
+    const { wheel, hiddenValue, trigger, panel, startValue } = activePicker;
     if (save) {
       trigger.querySelector("strong").textContent = hiddenValue.value;
     } else {
       hiddenValue.value = String(startValue);
       wheel.scrollTop = (startValue - Number(wheel.dataset.min)) * 40;
+      wheel.dataset.value = String(startValue);
     }
-    pickerBackdrop.classList.remove("is-open");
+    panel.classList.remove("is-open");
+    trigger.setAttribute("aria-expanded", "false");
     playPickerMotion(false);
-    const pickerToRestore = wheel;
-    window.setTimeout(() => {
-      if (!pickerBackdrop.classList.contains("is-open")) {
-        pickerToRestore.remove();
-        if (originalParent && originalParent.isConnected) originalParent.appendChild(pickerToRestore);
-      }
-    }, 230);
     activePicker = null;
   }
 
-  function openPicker(wheel, hiddenValue, trigger, title) {
+  function openPicker(wheel, hiddenValue, trigger, panel, title) {
     if (activePicker) closePicker(true);
     activePicker = {
-      wheel, hiddenValue, trigger, originalParent:wheel.parentElement,
-      startValue:Number(hiddenValue.value)
+      wheel, hiddenValue, trigger, panel, startValue:Number(hiddenValue.value)
     };
-    pickerTitle.textContent = title;
-    pickerSlot.replaceChildren(wheel);
+    panel.querySelector(".picker-title").textContent = title;
     wheel.scrollTop = (Number(hiddenValue.value) - Number(wheel.dataset.min)) * 40;
-    pickerBackdrop.classList.add("is-open");
+    panel.classList.add("is-open");
+    trigger.setAttribute("aria-expanded", "true");
     playPickerMotion(true);
     requestAnimationFrame(() => wheel.focus({ preventScroll:true }));
   }
 
-  pickerConfirm.addEventListener("click", () => closePicker(true));
-  pickerCancel.addEventListener("click", () => closePicker(false));
-  pickerBackdrop.addEventListener("click", (event) => {
-    if (event.target === pickerBackdrop) closePicker(false);
+  document.addEventListener("click", (event) => {
+    if (activePicker && !activePicker.panel.contains(event.target) && !activePicker.trigger.contains(event.target)) {
+      closePicker(true);
+    }
   });
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && activePicker) closePicker(false);
@@ -648,13 +626,42 @@
       const next = Math.max(min, Math.min(max, Number(hiddenValue.value) + direction));
       wheel.scrollTo({ top:(next - min) * 40, behavior:"smooth" });
     });
+    const container = document.createElement("div");
+    container.className = "number-picker-wrap";
     const trigger = document.createElement("button");
     trigger.type = "button";
     trigger.className = "number-choice";
-    trigger.innerHTML = '<strong>' + initialValue + '</strong><small>اضغط للاختيار</small>';
+    trigger.innerHTML = '<strong>' + initialValue + '</strong><small>اسحب للاختيار</small>';
     trigger.setAttribute("aria-label", label + "، القيمة الحالية " + initialValue);
-    trigger.addEventListener("click", () => openPicker(wheel, hiddenValue, trigger, label));
-    return { wheel, hiddenValue, trigger };
+    trigger.setAttribute("aria-expanded", "false");
+    trigger.addEventListener("click", () => {
+      if (activePicker && activePicker.trigger === trigger) {
+        closePicker(true);
+      } else {
+        openPicker(wheel, hiddenValue, trigger, panel, label);
+      }
+    });
+
+    const panel = document.createElement("div");
+    panel.className = "inline-picker";
+    panel.innerHTML = '<h3 class="picker-title">اختر الرقم</h3><p class="picker-subtitle">اسحب لأعلى أو لأسفل لتحديد القيمة</p>';
+    panel.appendChild(wheel);
+    const actions = document.createElement("div");
+    actions.className = "picker-actions";
+    const cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.className = "picker-cancel";
+    cancel.textContent = "إلغاء";
+    const confirm = document.createElement("button");
+    confirm.type = "button";
+    confirm.className = "picker-confirm";
+    confirm.textContent = "تم";
+    cancel.addEventListener("click", () => closePicker(false));
+    confirm.addEventListener("click", () => closePicker(true));
+    actions.append(cancel, confirm);
+    panel.appendChild(actions);
+    container.append(trigger, hiddenValue, panel);
+    return { wheel, hiddenValue, trigger, container };
   }
 
   function format(value) {
@@ -689,7 +696,7 @@
     const quantityPicker = createNumberWheel(1, MAX_DEVICE_COUNT, 1,
       "عدد الأجهزة في المجموعة " + deviceCounter);
     quantityPicker.hiddenValue.className = "device-quantity";
-    quantityField.append(quantityLabel, quantityPicker.trigger, quantityPicker.hiddenValue);
+    quantityField.append(quantityLabel, quantityPicker.container);
 
     const towersField = document.createElement("div");
     towersField.className = "device-field";
@@ -698,7 +705,7 @@
     const towersPicker = createNumberWheel(1, MAX_TOWERS, 8,
       "عدد الأبراج لكل جهاز في المجموعة " + deviceCounter);
     towersPicker.hiddenValue.className = "tower-select";
-    towersField.append(towersLabel, towersPicker.trigger, towersPicker.hiddenValue);
+    towersField.append(towersLabel, towersPicker.container);
 
     const remove = document.createElement("button");
     remove.type = "button";
