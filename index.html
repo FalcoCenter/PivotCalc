@@ -59,16 +59,17 @@
     input[type=text] { max-width:460px; }
     .device-list { display:grid; gap:11px; }
     .device-row {
-      display:grid; grid-template-columns:minmax(0,1fr) 150px 44px;
-      gap:12px; align-items:end; padding:13px;
+      display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;
+      gap:10px; align-items:end; padding:13px;
       border:1px solid #31535a; border-radius:15px;
       background:linear-gradient(100deg,#142f37,#183a32);
     }
-    .device-title { color:#e7f4ee; font-weight:bold; font-size:14px; margin-bottom:8px; }
-    .device-hint { color:#8fbab3; font-size:11px; margin-top:6px; }
+    .device-field label { margin-bottom:8px; }
+    .device-field input,.device-field select { min-height:46px; }
     .remove-device {
-      width:44px; height:44px; border:1px solid #8d5148; border-radius:11px;
-      background:#482d2b; color:#ffc0b4; font-size:22px; cursor:pointer;
+      width:44px; height:46px; border:1px solid #a94343; border-radius:11px;
+      background:linear-gradient(145deg,#672f32,#482326); color:#ff7777;
+      font-size:21px; cursor:pointer; display:grid; place-items:center;
     }
     .toolbar { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
     button { font:inherit; transition:transform .16s ease,filter .16s ease,border-color .16s ease; }
@@ -138,18 +139,18 @@
       body { padding:12px; }
       .hero { padding:20px 17px; }
       .panel { padding:16px; }
-      .device-row { grid-template-columns:minmax(0,1fr) 112px 40px; gap:8px; padding:10px; }
-      .remove-device { width:40px; height:43px; }
+      .device-row { grid-template-columns:minmax(0,1fr) minmax(0,1fr) 38px; gap:7px; padding:10px; }
+      .remove-device { width:38px; height:43px; }
       .results-grid { grid-template-columns:1fr; }
       .app-download { grid-template-columns:1fr; text-align:center; padding:21px 16px; }
       .app-points { justify-content:center; }
       .app-side { padding-top:5px; }
     }
     @media(max-width:390px) {
-      .device-row { grid-template-columns:minmax(0,1fr) 98px 38px; gap:6px; }
-      .remove-device { width:38px; }
-      .device-title { font-size:12px; }
-      select { padding:11px 7px; font-size:13px; }
+      .device-row { grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px; gap:5px; }
+      .remove-device { width:36px; }
+      .device-field label { font-size:11px; }
+      .device-field input,.device-field select { padding:11px 7px; font-size:13px; }
     }
   </style>
 </head>
@@ -175,9 +176,9 @@
 
   <section class="panel" aria-labelledby="devices-heading">
     <h2 id="devices-heading">تكوين أجهزة الري</h2>
-    <p class="section-note">أضف كل جهاز على حدة، ثم اختر عدد الأبراج الخاص به من برج واحد حتى 24 برجًا.</p>
+    <p class="section-note">أدخل عدد الأجهزة المتشابهة وعدد الأبراج لكل جهاز. يمكنك إضافة أكثر من مجموعة عند اختلاف عدد الأبراج.</p>
     <div class="device-list" id="deviceList">
-      <div class="empty-state" id="emptyState">لم تتم إضافة أجهزة بعد.<br>اضغط «＋ إضافة جهاز» لبدء إدخال الأجهزة.</div>
+      <div class="empty-state" id="emptyState">لم تتم إضافة مجموعات بعد.<br>اضغط «＋ إضافة جهاز» لإضافة أول مجموعة.</div>
     </div>
     <div class="toolbar">
       <button class="btn add-btn" id="addDeviceButton" type="button">＋ إضافة جهاز</button>
@@ -273,6 +274,7 @@
   const LOSS_PER_DEVICE = 5;
   const MAX_TOWERS = 24;
   const LITERS_PER_SECOND_TO_US_GPM = 15.850323141;
+  const MAX_DEVICE_COUNT = 10000;
   const deviceList = document.getElementById("deviceList");
   const message = document.getElementById("message");
   const numberFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
@@ -301,23 +303,30 @@
     deviceCounter += 1;
     const row = document.createElement("div");
     row.className = "device-row";
-    row.dataset.deviceId = String(deviceCounter);
+    row.dataset.groupId = String(deviceCounter);
 
-    const info = document.createElement("div");
-    const title = document.createElement("div");
-    title.className = "device-title";
-    title.textContent = "الجهاز رقم " + deviceCounter;
-    const hint = document.createElement("div");
-    hint.className = "device-hint";
-    hint.textContent = "التصرف الأساسي يتحدد حسب عدد الأبراج";
-    info.append(title, hint);
+    const quantityField = document.createElement("div");
+    quantityField.className = "device-field";
+    const quantityLabel = document.createElement("label");
+    quantityLabel.textContent = "عدد الأجهزة";
+    const quantityInput = document.createElement("input");
+    quantityInput.type = "number";
+    quantityInput.className = "device-quantity";
+    quantityInput.min = "1";
+    quantityInput.max = String(MAX_DEVICE_COUNT);
+    quantityInput.step = "1";
+    quantityInput.inputMode = "numeric";
+    quantityInput.value = "1";
+    quantityInput.setAttribute("aria-label", "عدد الأجهزة في المجموعة " + deviceCounter);
+    quantityField.append(quantityLabel, quantityInput);
 
-    const field = document.createElement("div");
-    const label = document.createElement("label");
-    label.textContent = "عدد الأبراج";
+    const towersField = document.createElement("div");
+    towersField.className = "device-field";
+    const towersLabel = document.createElement("label");
+    towersLabel.textContent = "عدد الأبراج لكل جهاز";
     const select = document.createElement("select");
     select.className = "tower-select";
-    select.setAttribute("aria-label", "عدد أبراج الجهاز رقم " + deviceCounter);
+    select.setAttribute("aria-label", "عدد الأبراج لكل جهاز في المجموعة " + deviceCounter);
     for (let n = 1; n <= MAX_TOWERS; n += 1) {
       const option = document.createElement("option");
       option.value = String(n);
@@ -325,13 +334,14 @@
       select.appendChild(option);
     }
     select.value = "8";
-    field.append(label, select);
+    towersField.append(towersLabel, select);
 
     const remove = document.createElement("button");
     remove.type = "button";
     remove.className = "remove-device";
-    remove.textContent = "×";
-    remove.setAttribute("aria-label", "حذف الجهاز رقم " + deviceCounter);
+    remove.innerHTML = "&#128465;";
+    remove.title = "حذف المجموعة";
+    remove.setAttribute("aria-label", "حذف المجموعة رقم " + deviceCounter);
     remove.addEventListener("click", () => {
       row.remove();
       renumberDevices();
@@ -340,7 +350,7 @@
       message.textContent = "";
     });
 
-    row.append(info, field, remove);
+    row.append(quantityField, towersField, remove);
     deviceList.appendChild(row);
     updateEmptyState();
     clearResults();
@@ -350,9 +360,9 @@
   function renumberDevices() {
     deviceList.querySelectorAll(".device-row").forEach((row, index) => {
       const number = index + 1;
-      row.querySelector(".device-title").textContent = "الجهاز رقم " + number;
-      row.querySelector("select").setAttribute("aria-label", "عدد أبراج الجهاز رقم " + number);
-      row.querySelector(".remove-device").setAttribute("aria-label", "حذف الجهاز رقم " + number);
+      row.querySelector(".device-quantity").setAttribute("aria-label", "عدد الأجهزة في المجموعة " + number);
+      row.querySelector(".tower-select").setAttribute("aria-label", "عدد الأبراج لكل جهاز في المجموعة " + number);
+      row.querySelector(".remove-device").setAttribute("aria-label", "حذف المجموعة رقم " + number);
     });
   }
 
@@ -374,20 +384,26 @@
 
     let baseFlow = 0;
     let totalTowers = 0;
+    let deviceCount = 0;
     const breakdown = [];
-    rows.forEach((row, index) => {
-      const towers = Number(row.querySelector("select").value);
+    for (const [index, row] of rows.entries()) {
+      const quantity = Number(row.querySelector(".device-quantity").value);
+      const towers = Number(row.querySelector(".tower-select").value);
+      if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_DEVICE_COUNT) {
+        message.textContent = "أدخل عدد أجهزة صحيحًا من 1 إلى " + MAX_DEVICE_COUNT + " في كل مجموعة.";
+        return;
+      }
       if (!Number.isInteger(towers) || towers < 1 || towers > MAX_TOWERS) {
         message.textContent = "تأكد من اختيار عدد أبراج صحيح لكل جهاز.";
         return;
       }
-      baseFlow += towers * LITERS_PER_TOWER;
-      totalTowers += towers;
-      breakdown.push("الجهاز " + (index + 1) + ": " + towers + " برج = " + format(towers * LITERS_PER_TOWER) + " لتر/ث");
-    });
-    if (message.textContent) return;
-
-    const deviceCount = rows.length;
+      const groupTowers = quantity * towers;
+      const groupFlow = groupTowers * LITERS_PER_TOWER;
+      baseFlow += groupFlow;
+      totalTowers += groupTowers;
+      deviceCount += quantity;
+      breakdown.push("المجموعة " + (index + 1) + ": " + quantity + " جهاز × " + towers + " برج = " + format(groupFlow) + " لتر/ث");
+    }
     const addedLoss = deviceCount * LOSS_PER_DEVICE;
     const totalFlow = baseFlow + addedLoss;
     const values = {
@@ -404,6 +420,7 @@
 
     const lines = [
       "إجمالي عدد الأجهزة: " + deviceCount + " جهاز",
+      "عدد المجموعات: " + rows.length,
       "إجمالي الأبراج: " + totalTowers + " برج",
       ...breakdown,
       "الفاقد المضاف: " + format(addedLoss) + " لتر/ث (" + deviceCount + " × 5)",
@@ -430,6 +447,7 @@
     message.textContent = "";
   });
   updateEmptyState();
+  addDevice();
 })();
 </script>
 </body>
