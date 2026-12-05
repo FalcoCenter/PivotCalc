@@ -80,17 +80,26 @@
     }
     .picker-backdrop {
       position:fixed; inset:0; z-index:1000; display:grid; place-items:center;
-      padding:18px; background:#02090dcc; backdrop-filter:blur(7px);
-      opacity:0; visibility:hidden; transition:opacity .22s ease,visibility .22s ease;
+      padding:18px; background:rgba(2,10,17,.48); backdrop-filter:blur(12px) saturate(145%);
+      -webkit-backdrop-filter:blur(12px) saturate(145%);
+      opacity:0; visibility:hidden; pointer-events:none;
+      transition:opacity .28s ease,visibility .28s ease;
     }
-    .picker-backdrop.is-open { opacity:1; visibility:visible; }
+    .picker-backdrop.is-open { opacity:1; visibility:visible; pointer-events:auto; }
     .picker-dialog {
-      width:min(100%,340px); padding:19px; border:1px solid #47717a; border-radius:21px;
-      background:linear-gradient(150deg,#12343d,#0a2029 72%,#30291e);
-      box-shadow:0 24px 80px #0009; transform:translateY(14px) scale(.97);
-      opacity:0; transition:transform .22s ease,opacity .22s ease;
+      width:min(100%,350px); padding:20px; border:1px solid rgba(177,225,230,.42); border-radius:25px;
+      background:linear-gradient(145deg,rgba(44,91,101,.72),rgba(12,37,49,.78) 58%,rgba(81,66,43,.62));
+      -webkit-backdrop-filter:blur(24px) saturate(155%); backdrop-filter:blur(24px) saturate(155%);
+      box-shadow:0 28px 90px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.18),0 0 35px rgba(85,199,232,.08);
+      transform:translateY(18px) scale(.94); opacity:0; filter:blur(5px);
+      transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .3s ease,filter .3s ease;
     }
-    .picker-backdrop.is-open .picker-dialog { transform:translateY(0) scale(1); opacity:1; }
+    .picker-backdrop.is-open .picker-dialog { transform:translateY(0) scale(1); opacity:1; filter:blur(0); }
+    .picker-dialog .number-wheel {
+      border-color:rgba(167,220,224,.35);
+      background:linear-gradient(180deg,rgba(4,24,33,.54),rgba(25,68,75,.48) 48%,rgba(4,24,33,.54));
+      box-shadow:inset 0 1px 12px rgba(0,0,0,.2);
+    }
     .picker-title { margin:0 0 5px; text-align:center; color:#f2d28c; font-size:16px; }
     .picker-subtitle { margin:0 0 14px; text-align:center; color:#9ebbb3; font-size:11px; }
     .picker-actions { display:flex; gap:9px; margin-top:14px; }
@@ -136,7 +145,7 @@
       text-align:center; color:#9dbab4; font-size:13px; line-height:1.8;
       background:#0a2028;
     }
-    .results-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
+    .results-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; align-items:stretch; }
     .result-card { border-radius:16px; padding:17px; background:#0a2028; border:1px solid #31515a; }
     .result-card.with-loss { border-color:#8d7548; background:linear-gradient(145deg,#172f2c,#302b20); }
     .result-card h3 { margin:0 0 5px; font-size:15px; color:#d9e9e2; }
@@ -148,8 +157,14 @@
     .metric-value { color:var(--blue); font-size:clamp(23px,4vw,31px); font-weight:bold; direction:ltr; text-align:right; }
     .with-loss .metric-value { color:var(--gold); }
     .metric-unit { color:#9fbdb7; font-size:11px; margin-top:3px; }
-    .details { color:var(--muted); font-size:13px; line-height:2; margin-top:14px; overflow-wrap:anywhere; }
-    .assumption { margin-top:13px; padding:11px 13px; border-right:3px solid var(--soil); background:#49362233; color:#d5c1a9; font-size:12px; line-height:1.8; border-radius:8px; }
+    .summary-box {
+      margin-top:14px; padding:15px 17px; border:1px solid rgba(85,199,232,.28);
+      border-radius:15px; background:linear-gradient(120deg,rgba(12,39,48,.88),rgba(24,48,42,.82));
+      box-shadow:inset 0 1px rgba(255,255,255,.06);
+    }
+    .summary-title { color:#f1d28e; font-size:14px; font-weight:bold; margin-bottom:8px; }
+    .details { color:var(--muted); font-size:13px; line-height:2; overflow-wrap:anywhere; }
+    .assumption { margin-top:11px; padding:10px 12px; border-right:3px solid var(--soil); background:#49362233; color:#d5c1a9; font-size:11px; line-height:1.8; border-radius:8px; }
     .app-download {
       position:relative; overflow:hidden; display:grid; grid-template-columns:1.3fr .7fr;
       gap:22px; align-items:center; padding:25px; margin:20px 0 12px;
@@ -189,7 +204,15 @@
       .panel { padding:16px; }
       .device-row { grid-template-columns:minmax(0,1fr) minmax(0,1fr) 38px; gap:7px; padding:10px; }
       .remove-device { width:38px; height:43px; }
-      .results-grid { grid-template-columns:1fr; }
+      .results-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+      .result-card { padding:11px 9px; border-radius:13px; }
+      .result-card h3 { font-size:12px; line-height:1.6; }
+      .result-caption { font-size:10px; line-height:1.6; min-height:32px; margin-bottom:9px; }
+      .metric { padding:8px 0; }
+      .metric-label { font-size:10px; line-height:1.5; }
+      .metric-value { font-size:clamp(17px,5vw,23px); }
+      .metric-unit { font-size:9px; }
+      .summary-box { padding:12px; }
       .app-download { grid-template-columns:1fr; text-align:center; padding:21px 16px; }
       .app-points { justify-content:center; }
       .app-side { padding-top:5px; }
@@ -281,8 +304,11 @@
         </div>
       </article>
     </div>
-    <div class="details" id="details">أضف جهازًا واحدًا على الأقل ثم اضغط «احسب التصرف» لعرض النتائج.</div>
-    <div class="assumption">أساس التقدير الحالي: 10 لتر/ثانية لكل برج، مع إضافة 5 لتر/ثانية فاقدًا تقديريًا لكل جهاز. هذه قيمة تشغيلية افتراضية قابلة للتعديل وليست قياسًا فعليًا للتصرف.</div>
+    <div class="summary-box">
+      <div class="summary-title">ملخص الحساب</div>
+      <div class="details" id="details">أضف جهازًا واحدًا على الأقل ثم اضغط «احسب التصرف» لعرض النتائج.</div>
+      <div class="assumption">أساس التقدير الحالي: 10 لتر/ثانية لكل برج، مع إضافة 5 لتر/ثانية فاقدًا تقديريًا لكل جهاز. هذه قيمة تشغيلية افتراضية قابلة للتعديل وليست قياسًا فعليًا للتصرف.</div>
+    </div>
   </section>
 
   <section class="app-download" aria-labelledby="app-download-heading">
@@ -436,6 +462,31 @@
     } catch (_) {}
   }
 
+  function playPickerMotion(opening) {
+    try {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const start = ctx.currentTime;
+      const oscillator = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(opening ? 520 : 760, start);
+      oscillator.frequency.exponentialRampToValueAtTime(opening ? 920 : 310, start + 0.19);
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(1800, start);
+      filter.frequency.exponentialRampToValueAtTime(650, start + 0.2);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(opening ? 0.027 : 0.022, start + 0.035);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.21);
+      oscillator.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      oscillator.start(start);
+      oscillator.stop(start + 0.22);
+    } catch (_) {}
+  }
+
   function playResetSound() {
     try {
       const ctx = getAudioContext();
@@ -492,6 +543,7 @@
       wheel.scrollTop = (startValue - Number(wheel.dataset.min)) * 40;
     }
     pickerBackdrop.classList.remove("is-open");
+    playPickerMotion(false);
     const pickerToRestore = wheel;
     window.setTimeout(() => {
       if (!pickerBackdrop.classList.contains("is-open")) {
@@ -512,6 +564,7 @@
     pickerSlot.replaceChildren(wheel);
     wheel.scrollTop = (Number(hiddenValue.value) - Number(wheel.dataset.min)) * 40;
     pickerBackdrop.classList.add("is-open");
+    playPickerMotion(true);
     requestAnimationFrame(() => wheel.focus({ preventScroll:true }));
   }
 
