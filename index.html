@@ -211,6 +211,108 @@
       font-weight:bold; text-decoration:none; box-shadow:0 8px 22px #0003;
     }
     .app-status { margin-top:9px; color:#e6c77e; font-size:11px; line-height:1.7; }
+    /* Modern brand header */
+    .modern-hero { padding:24px 30px 18px; border-radius:28px; background:radial-gradient(ellipse at 78% 48%,#1c5b5c 0,transparent 38%),radial-gradient(ellipse at 8% 90%,#34462e 0,transparent 35%),linear-gradient(125deg,#0d2935 0%,#103c40 55%,#273629 100%); border-color:#46777a; }
+    .hero-topbar { display:flex; align-items:center; justify-content:space-between; gap:18px; padding-bottom:20px; border-bottom:1px solid #d4eee51c; position:relative; z-index:2; }
+    .brand-link { text-decoration:none; color:inherit; gap:11px; }
+    .brand-link .logo { width:44px; height:44px; border-radius:14px; font-size:24px; }
+    .brand-wordmark { display:flex; flex-direction:column; gap:3px; direction:ltr; }
+    .brand-wordmark strong { font-size:17px; letter-spacing:.2px; }
+    .brand-wordmark small { color:#a6c4ba; font-size:8px; letter-spacing:1.7px; }
+    .hero-nav { display:flex; align-items:center; gap:24px; }
+    .hero-nav a { color:#c5ddd5; font-size:12px; text-decoration:none; transition:color .2s; }
+    .hero-nav a:hover { color:var(--gold); }
+    .hero-version { color:#d5e7dc; border:1px solid #a9d7c53b; background:#071e2690; border-radius:999px; padding:8px 12px; font-size:10px; white-space:nowrap; }
+    .hero-version i,.app-kicker span { display:inline-block; width:6px; height:6px; border-radius:50%; background:#80d994; box-shadow:0 0 10px #80d994; margin-left:5px; }
+    .hero-main { min-height:275px; display:grid; grid-template-columns:1.2fr .8fr; align-items:center; gap:20px; padding:29px 0 20px; position:relative; z-index:1; }
+    .hero-copy { max-width:590px; }
+    .hero-copy .eyebrow { font-size:9px; letter-spacing:2px; color:#f0cf83; }
+    .hero-copy h1 { max-width:560px; font-size:clamp(28px,4.2vw,43px); line-height:1.45; margin:0 0 10px; }
+    .hero-copy h1 span { color:#82d5c0; }
+    .hero-copy .subtitle { max-width:510px; color:#c5ddd5; font-size:13px; }
+    .hero-cta { display:inline-flex; align-items:center; gap:24px; margin-top:19px; padding:12px 18px; border-radius:11px; color:#08272c; background:linear-gradient(135deg,#8ce0d0,#5bb8c7); text-decoration:none; font-size:12px; font-weight:bold; box-shadow:0 8px 22px #03151b66; }
+    .hero-cta span { font-size:18px; }
+    .hero-trust { margin-top:14px; color:#a9c8bd; font-size:10px; }
+    .hero-trust span { color:#85d89a; margin-left:5px; }
+    .hero-art { min-height:225px; position:relative; display:grid; place-items:center; }
+    .orbit { position:absolute; border:1px solid #9dd8ca30; border-radius:50%; transform:rotate(-24deg); }
+    .orbit-one { width:205px; height:130px; }
+    .orbit-two { width:265px; height:170px; transform:rotate(35deg); border-color:#eacb7840; }
+    .water-drop { width:112px; height:112px; display:grid; place-items:center; border-radius:34px 34px 38px 38px; font-size:56px; background:linear-gradient(145deg,#8de2e5,#25889b 65%,#145362); box-shadow:0 22px 45px #00151b88,inset 0 2px 3px #fff8; transform:rotate(-8deg); }
+    .hero-stat { position:absolute; display:flex; flex-direction:column; padding:9px 12px; min-width:120px; border:1px solid #b7ddd23b; border-radius:12px; background:#09252dcc; box-shadow:0 10px 25px #00151b66; backdrop-filter:blur(8px); }
+    .hero-stat small { color:#a9c9be; font-size:8px; letter-spacing:1px; }
+    .hero-stat strong { color:#f2d28c; font-size:19px; direction:ltr; text-align:right; }
+    .hero-stat strong b { font-size:10px; color:#b9d4c9; }
+    .hero-stat span { color:#a9c9be; font-size:9px; }
+    .stat-top { top:17px; right:0; }.stat-bottom { bottom:9px; left:0; }
+    .hero-spark { position:absolute; top:17px; left:25%; color:#e9bd61; font-size:22px; }
+    .hero-bottomline { display:flex; justify-content:space-between; color:#86aaa1; font-size:8px; letter-spacing:2px; direction:ltr; }
+    /* Premium Android download feature */
+    .modern-app { grid-template-columns:1.15fr .85fr; min-height:340px; padding:30px 34px; margin-top:25px; border-radius:28px; border:1px solid #668d75; background:radial-gradient(ellipse at 76% 50%,#285b4c 0,transparent 42%),radial-gradient(ellipse at 8% 8%,#1b5361 0,transparent 35%),linear-gradient(120deg,#0d2a32,#173d36 58%,#342b1c); }
+    .app-copy { position:relative; z-index:2; }
+    .app-kicker { color:#a8c9bd; font-size:9px; letter-spacing:1.5px; margin-bottom:12px; }
+    .app-copy h2 { color:#f4d58f; font-size:clamp(24px,3.5vw,34px); line-height:1.5; margin:0 0 9px; }
+    .app-copy h2 em { color:#91dfc8; font-style:normal; }
+    .app-copy p { max-width:480px; color:#c4d9d0; line-height:2; font-size:13px; }
+    .app-copy .app-points { gap:7px; margin:16px 0 18px; }
+    .app-copy .app-points span { border-color:#8bbba044; background:#08252b99; padding:7px 10px; }
+    .modern-app .app-download-link { width:auto; max-width:none; min-width:225px; justify-content:flex-start; gap:12px; padding:11px 16px; border-radius:13px; background:linear-gradient(135deg,#f5d994,#d4a84f); box-shadow:0 10px 25px #0005,inset 0 1px #fff9; }
+    .download-icon { width:38px; height:38px; display:grid; place-items:center; border-radius:10px; background:#203a31; color:#f6d78f; font-size:24px; }
+    .modern-app .app-download-link span:last-child { display:flex; flex-direction:column; gap:3px; }
+    .modern-app .app-download-link strong { font-size:13px; }
+    .modern-app .app-download-link small { font-size:9px; font-weight:normal; opacity:.75; }
+    .modern-app .app-status { text-align:right; color:#a9c9b9; font-size:10px; }
+    .app-visual { position:relative; min-height:280px; display:grid; place-items:center; overflow:hidden; }
+    .phone-glow { position:absolute; width:220px; height:220px; border-radius:50%; background:#75d6b51c; filter:blur(25px); }
+    .phone-frame { position:relative; width:164px; height:286px; padding:7px; border:2px solid #a9c9b6; border-radius:27px; background:linear-gradient(145deg,#d9e8dc,#304c43 25%,#0a2028 80%); transform:rotate(7deg); box-shadow:0 25px 45px #0008, inset 0 1px #fff; }
+    .phone-screen { height:100%; border-radius:20px; padding:23px 11px 12px; background:linear-gradient(160deg,#0c2932,#16433f 70%,#263326); position:relative; overflow:hidden; }
+    .phone-camera { position:absolute; z-index:2; width:42px; height:9px; top:12px; left:calc(50% - 21px); border-radius:10px; background:#07161c; }
+    .phone-brand { color:#e8f4e9; font-size:11px; font-weight:bold; text-align:center; }
+    .phone-brand span { color:#83d9e8; }
+    .phone-label { color:#a9c9b8; font-size:6px; letter-spacing:1.4px; text-align:center; margin-top:17px; }
+    .phone-screen-title { color:#f1d18c; font-size:12px; font-weight:bold; text-align:center; margin:5px 0 9px; }
+    .phone-result { padding:8px; margin:6px 0; border:1px solid #69c3d44a; border-radius:9px; background:linear-gradient(135deg,#1d5360,#0c2a35); display:flex; flex-direction:column; gap:4px; }
+    .phone-result small { color:#b8d7cf; font-size:8px; }
+    .phone-result strong { color:#80dced; font-size:16px; direction:ltr; text-align:right; }
+    .phone-result strong i { font-size:8px; font-style:normal; }
+    .phone-result.gold { border-color:#d7b56c55; background:linear-gradient(135deg,#4a4932,#263b31); }
+    .phone-result.gold strong { color:#f2d38b; }
+    .phone-units { display:flex; justify-content:space-around; color:#b7d0c4; font-size:7px; margin-top:10px; direction:ltr; }
+    .phone-homebar { position:absolute; width:48px; height:3px; bottom:6px; left:calc(50% - 24px); border-radius:5px; background:#d4e6d9aa; }
+    .app-orbit { position:absolute; border:1px solid #d5c0783b; border-radius:50%; }
+    .orbit-a { width:255px; height:180px; transform:rotate(28deg); }.orbit-b { width:205px; height:260px; transform:rotate(-32deg); border-color:#8ed8c33b; }
+    .app-float-tag { position:absolute; right:2%; bottom:24px; padding:8px 11px; border:1px solid #9dc8b44d; border-radius:10px; color:#d4e7dc; background:#0b292dcc; font-size:8px; letter-spacing:1px; transform:rotate(-5deg); }
+    .app-float-tag b { color:#f0d18c; margin-right:7px; }
+    @media(max-width:620px) {
+      .modern-hero { padding:17px 16px 14px; border-radius:22px; }
+      .hero-topbar { gap:8px; padding-bottom:14px; }
+      .brand-link .logo { width:39px; height:39px; font-size:21px; }
+      .brand-wordmark strong { font-size:15px; }
+      .hero-nav { gap:11px; }
+      .hero-nav a { font-size:10px; }
+      .hero-version { display:none; }
+      .hero-main { grid-template-columns:1fr; gap:3px; padding:22px 0 13px; }
+      .hero-copy h1 { font-size:28px; }
+      .hero-copy .subtitle { font-size:12px; }
+      .hero-art { min-height:185px; margin-top:5px; }
+      .water-drop { width:88px; height:88px; font-size:44px; border-radius:27px; }
+      .orbit-one { width:175px; height:110px; }.orbit-two { width:220px; height:145px; }
+      .hero-stat { min-width:105px; padding:7px 9px; }.stat-top { right:3%; top:7px; }.stat-bottom { left:2%; bottom:5px; }
+      .hero-bottomline { font-size:7px; }
+      .modern-app { grid-template-columns:1fr; padding:24px 18px 18px; gap:3px; border-radius:22px; }
+      .app-copy { text-align:center; }.app-copy p { font-size:12px; }
+      .app-copy .app-points { justify-content:center; }
+      .modern-app .app-download-link { justify-content:center; }
+      .modern-app .app-status { text-align:center; }
+      .app-visual { min-height:290px; margin-top:8px; }
+      .app-float-tag { right:5%; bottom:17px; }
+    }
+    @media(max-width:390px) {
+      .hero-nav { gap:8px; }.hero-nav a { font-size:9px; }
+      .hero-copy h1 { font-size:25px; }
+      .hero-trust { font-size:9px; }
+    }
+
     footer { text-align:center; color:#91aaa3; font-size:12px; padding:15px 8px 23px; line-height:1.9; }
     .developer-credit { margin-top:8px; display:flex; justify-content:center; align-items:center; gap:6px; direction:ltr; }
     .developer-credit span { color:#9aaba6; font-size:11px; letter-spacing:.2px; }
@@ -245,15 +347,36 @@
 </head>
 <body>
 <main class="container">
-  <header class="hero">
-    <div class="brand">
-      <div class="logo" aria-hidden="true">💧</div>
-      <div>
-        <div class="eyebrow">FALCO CENTER · IRRIGATION TOOLS</div>
-        <h1>Pivotcalc</h1>
-        <p class="subtitle">حاسبة تصرف أجهزة الري المحوري — أضف أجهزتك، وحدد عدد الأبراج لكل جهاز، واحصل على التصرف التقديري بسرعة ووضوح.</p>
+  <header class="hero modern-hero">
+    <div class="hero-topbar">
+      <a class="brand brand-link" href="#" aria-label="Pivotcalc - الصفحة الرئيسية">
+        <span class="logo" aria-hidden="true">💧</span>
+        <span class="brand-wordmark"><strong>Pivotcalc</strong><small>BY FALCO CENTER</small></span>
+      </a>
+      <nav class="hero-nav" aria-label="التنقل الرئيسي">
+        <a href="#devices-heading">الحاسبة</a>
+        <a href="#results-heading">النتائج</a>
+        <a href="#app-download-heading">تطبيق الهاتف</a>
+      </nav>
+      <span class="hero-version"><i></i> أداة تشغيل ذكية</span>
+    </div>
+    <div class="hero-main">
+      <div class="hero-copy">
+        <div class="eyebrow">SMART IRRIGATION · FLOW CALCULATOR</div>
+        <h1>احسب تصرف أجهزة الري <span>بدقة ووضوح</span></h1>
+        <p class="subtitle">أداة عملية لمشغّلي ومهندسي الري المحوري. كوّن أجهزة موقعك، واحصل على تقدير فوري للتصرف مع الفاقد وبدونه.</p>
+        <a class="hero-cta" href="#devices-heading">ابدأ الحساب <span aria-hidden="true">←</span></a>
+        <div class="hero-trust"><span>●</span> بسيطة · سريعة · مصممة للتشغيل اليومي</div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="water-drop">💧</div>
+        <div class="hero-stat stat-top"><small>FLOW RATE</small><strong> L/s</strong><span>التصرف اللحظي</span></div>
+        <div class="hero-stat stat-bottom"><small>UNIT CONVERSION</small><strong>3 <b>وحدات</b></strong><span>نتائج واضحة وسريعة</span></div>
+        <div class="hero-spark">✦</div>
       </div>
     </div>
+    <div class="hero-bottomline"><span>FALCO CENTER</span><span>PRECISION IN EVERY DROP</span></div>
   </header>
 
   <section class="panel" aria-labelledby="user-heading">
@@ -329,26 +452,35 @@
     </div>
   </section>
 
-  <section class="app-download" aria-labelledby="app-download-heading">
-    <div>
-      <div class="eyebrow">PIVOTCALC · ANDROID APP</div>
-      <h2 id="app-download-heading">احمل Pivotcalc على هاتفك</h2>
-      <p>تابع استخدام حاسبة تصرف أجهزة الري المحوري من هاتف Android. اضغط على زر التحميل وسيبدأ تنزيل ملف التطبيق مباشرةً على هاتفك دون فتح صفحة GitHub.</p>
+  <section class="app-download modern-app" aria-labelledby="app-download-heading">
+    <div class="app-copy">
+      <div class="app-kicker"><span></span> YOUR FIELD TOOL, NOW ON ANDROID</div>
+      <h2 id="app-download-heading">الحاسبة معك، <em>في كل موقع.</em></h2>
+      <p>حمّل تطبيق Pivotcalc على هاتفك واستخدم أدوات تقدير تصرف أجهزة الري المحوري بسهولة أثناء العمل. تنزيل مباشر لملف التطبيق.</p>
       <div class="app-points" aria-label="مميزات التطبيق">
-        <span>✓ واجهة عربية</span>
-        <span>✓ حساب سريع</span>
-        <span>✓ مناسب للهاتف</span>
-        <span>✓ مجاني للاستخدام</span>
+        <span>✓ واجهة عربية</span><span>✓ حساب سريع</span><span>✓ مصمم للهاتف</span><span>✓ مجاني</span>
       </div>
-    </div>
-    <div class="app-side">
-      <div class="app-icon" aria-hidden="true">💧</div>
-      <div class="app-name">Pivotcalc</div>
-      <div class="app-platform">Android · Beta 2</div>
       <a class="app-download-link" href="https://github.com/FalcoCenter/PivotCalc/releases/download/v1.0.0-beta.2/Pivotcalc.apk">
-        ↓ تحميل التطبيق مباشرةً
+        <span class="download-icon" aria-hidden="true">↓</span><span><strong>تحميل التطبيق</strong><small>ملف Android APK · Beta 2</small></span>
       </a>
-      <div class="app-status">الإصدار Beta 2 · يبدأ تنزيل ملف APK مباشرةً.</div>
+      <div class="app-status">يبدأ تنزيل ملف APK مباشرةً على جهازك.</div>
+    </div>
+    <div class="app-visual" aria-hidden="true">
+      <div class="phone-glow"></div>
+      <div class="phone-frame">
+        <div class="phone-camera"></div>
+        <div class="phone-screen">
+          <div class="phone-brand"><span>💧</span> Pivotcalc</div>
+          <div class="phone-label">FLOW CALCULATOR</div>
+          <div class="phone-screen-title">نتائج التصرف</div>
+          <div class="phone-result"><small>بدون فاقد</small><strong>75.00 <i>L/s</i></strong></div>
+          <div class="phone-result gold"><small>شامل الفاقد</small><strong>80.00 <i>L/s</i></strong></div>
+          <div class="phone-units"><span>L/s</span><span>m³/h</span><span>US GPM</span></div>
+          <div class="phone-homebar"></div>
+        </div>
+      </div>
+      <div class="app-orbit orbit-a"></div><div class="app-orbit orbit-b"></div>
+      <div class="app-float-tag">ANDROID APP <b>↗</b></div>
     </div>
   </section>
 
