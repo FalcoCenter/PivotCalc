@@ -65,11 +65,40 @@
       background:linear-gradient(100deg,#142f37,#183a32);
     }
     .device-field label { margin-bottom:8px; }
+    .number-choice {
+      width:100%; min-height:43px; border:1px solid #47717a; border-radius:11px;
+      padding:8px 12px; display:flex; align-items:center; justify-content:center; gap:8px;
+      background:linear-gradient(145deg,#0b2630,#153b3d); color:#f3d48e;
+      font-size:19px; font-weight:bold; cursor:pointer; box-shadow:inset 0 1px #ffffff12;
+    }
+    .number-choice small { color:#9ebbb3; font-size:10px; font-weight:normal; }
     .number-wheel {
-      height:160px; overflow-y:auto; overscroll-behavior:contain; scroll-snap-type:y mandatory;
+      width:100%; height:220px; overflow-y:auto; overscroll-behavior:contain; scroll-snap-type:y mandatory;
       scrollbar-width:none; border:1px solid #315761; border-radius:13px;
       background:linear-gradient(180deg,#071a22,#0d2830 48%,#071a22);
       position:relative; outline:none; touch-action:pan-y;
+    }
+    .picker-backdrop {
+      position:fixed; inset:0; z-index:1000; display:grid; place-items:center;
+      padding:18px; background:#02090dcc; backdrop-filter:blur(7px);
+      opacity:0; visibility:hidden; transition:opacity .22s ease,visibility .22s ease;
+    }
+    .picker-backdrop.is-open { opacity:1; visibility:visible; }
+    .picker-dialog {
+      width:min(100%,340px); padding:19px; border:1px solid #47717a; border-radius:21px;
+      background:linear-gradient(150deg,#12343d,#0a2029 72%,#30291e);
+      box-shadow:0 24px 80px #0009; transform:translateY(14px) scale(.97);
+      opacity:0; transition:transform .22s ease,opacity .22s ease;
+    }
+    .picker-backdrop.is-open .picker-dialog { transform:translateY(0) scale(1); opacity:1; }
+    .picker-title { margin:0 0 5px; text-align:center; color:#f2d28c; font-size:16px; }
+    .picker-subtitle { margin:0 0 14px; text-align:center; color:#9ebbb3; font-size:11px; }
+    .picker-actions { display:flex; gap:9px; margin-top:14px; }
+    .picker-actions button { flex:1; border:0; border-radius:10px; padding:11px; font-weight:bold; cursor:pointer; }
+    .picker-confirm { background:linear-gradient(135deg,#76d28a,#399b62); color:#08251a; }
+    .picker-cancel { background:#273d3b; color:#e5d5b4; border:1px solid #8b7046 !important; }
+    @media(prefers-reduced-motion:reduce) {
+      .picker-backdrop,.picker-dialog { transition:none; }
     }
     .number-wheel::-webkit-scrollbar { display:none; }
     .number-wheel:focus-visible { border-color:var(--blue); box-shadow:0 0 0 3px #55c7e822; }
@@ -300,27 +329,123 @@
   let deviceCounter = 0;
   let audioContext = null;
 
+  function getAudioContext() {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!audioContext) audioContext = new AudioCtx();
+    if (audioContext.state === "suspended") audioContext.resume();
+    return audioContext;
+  }
+
   function playTick() {
     try {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      if (!audioContext) audioContext = new AudioCtx();
-      if (audioContext.state === "suspended") audioContext.resume();
-      const oscillator = audioContext.createOscillator();
-      const gain = audioContext.createGain();
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const oscillator = ctx.createOscillator();
+      const gain = ctx.createGain();
       oscillator.type = "sine";
-      oscillator.frequency.setValueAtTime(1050, audioContext.currentTime);
-      gain.gain.setValueAtTime(0.0001, audioContext.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.045, audioContext.currentTime + 0.003);
-      gain.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + 0.025);
+      oscillator.frequency.setValueAtTime(1050, ctx.currentTime);
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.04, ctx.currentTime + 0.003);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.025);
       oscillator.connect(gain);
-      gain.connect(audioContext.destination);
+      gain.connect(ctx.destination);
       oscillator.start();
-      oscillator.stop(audioContext.currentTime + 0.028);
-    } catch (_) {
-      // Audio is optional; the picker remains fully usable if sound is unavailable.
-    }
+      oscillator.stop(ctx.currentTime + 0.028);
+    } catch (_) {}
   }
+
+  function playPaperRustle() {
+    try {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const duration = 0.19;
+      const buffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * duration), ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i += 1) {
+        const fade = Math.sin(Math.PI * i / data.length);
+        data[i] = (Math.random() * 2 - 1) * fade * (0.65 + 0.35 * Math.random());
+      }
+      const source = ctx.createBufferSource();
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+      source.buffer = buffer;
+      filter.type = "bandpass";
+      filter.frequency.value = 1900;
+      filter.Q.value = 0.65;
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.10, ctx.currentTime + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+      source.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      source.start();
+    } catch (_) {}
+  }
+
+  function playCalculationChime() {
+    try {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      [[660, 0], [880, 0.105], [1320, 0.21]].forEach(([frequency, delay]) => {
+        const oscillator = ctx.createOscillator();
+        const gain = ctx.createGain();
+        oscillator.type = "sine";
+        oscillator.frequency.setValueAtTime(frequency, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(0.0001, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.055, ctx.currentTime + delay + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + delay + 0.24);
+        oscillator.connect(gain);
+        gain.connect(ctx.destination);
+        oscillator.start(ctx.currentTime + delay);
+        oscillator.stop(ctx.currentTime + delay + 0.25);
+      });
+    } catch (_) {}
+  }
+
+  const pickerBackdrop = document.createElement("div");
+  pickerBackdrop.className = "picker-backdrop";
+  pickerBackdrop.innerHTML = '<section class="picker-dialog" role="dialog" aria-modal="true" aria-labelledby="pickerTitle"><h3 class="picker-title" id="pickerTitle">اختر الرقم</h3><p class="picker-subtitle">اسحب لأعلى أو لأسفل ثم اضغط تم</p><div class="picker-wheel-slot"></div><div class="picker-actions"><button type="button" class="picker-cancel">إلغاء</button><button type="button" class="picker-confirm">تم الاختيار</button></div></section>';
+  document.body.appendChild(pickerBackdrop);
+  const pickerSlot = pickerBackdrop.querySelector(".picker-wheel-slot");
+  const pickerTitle = pickerBackdrop.querySelector("#pickerTitle");
+  const pickerConfirm = pickerBackdrop.querySelector(".picker-confirm");
+  const pickerCancel = pickerBackdrop.querySelector(".picker-cancel");
+  let activePicker = null;
+
+  function closePicker(save) {
+    if (!activePicker) return;
+    const { wheel, hiddenValue, trigger, originalParent } = activePicker;
+    if (save) trigger.querySelector("strong").textContent = hiddenValue.value;
+    pickerBackdrop.classList.remove("is-open");
+    const pickerToRestore = wheel;
+    window.setTimeout(() => {
+      if (!pickerBackdrop.classList.contains("is-open")) {
+        pickerToRestore.remove();
+        if (originalParent && originalParent.isConnected) originalParent.appendChild(pickerToRestore);
+      }
+    }, 230);
+    activePicker = null;
+  }
+
+  function openPicker(wheel, hiddenValue, trigger, title) {
+    if (activePicker) closePicker(true);
+    activePicker = { wheel, hiddenValue, trigger, originalParent:wheel.parentElement };
+    pickerTitle.textContent = title;
+    pickerSlot.replaceChildren(wheel);
+    wheel.scrollTop = (Number(hiddenValue.value) - Number(wheel.dataset.min)) * 40;
+    pickerBackdrop.classList.add("is-open");
+    requestAnimationFrame(() => wheel.focus({ preventScroll:true }));
+  }
+
+  pickerConfirm.addEventListener("click", () => closePicker(true));
+  pickerCancel.addEventListener("click", () => closePicker(false));
+  pickerBackdrop.addEventListener("click", (event) => {
+    if (event.target === pickerBackdrop) closePicker(false);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && activePicker) closePicker(false);
+  });
 
   function createNumberWheel(min, max, initialValue, label) {
     const wheel = document.createElement("div");
@@ -393,10 +518,13 @@
       const next = Math.max(min, Math.min(max, Number(hiddenValue.value) + direction));
       wheel.scrollTo({ top:(next - min) * 40, behavior:"smooth" });
     });
-    requestAnimationFrame(() => {
-      wheel.scrollTop = (initialValue - min) * 40;
-    });
-    return { wheel, hiddenValue };
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "number-choice";
+    trigger.innerHTML = '<strong>' + initialValue + '</strong><small>اضغط للاختيار</small>';
+    trigger.setAttribute("aria-label", label + "، القيمة الحالية " + initialValue);
+    trigger.addEventListener("click", () => openPicker(wheel, hiddenValue, trigger, label));
+    return { wheel, hiddenValue, trigger };
   }
 
   function format(value) {
@@ -434,7 +562,7 @@
     const quantityHint = document.createElement("div");
     quantityHint.className = "wheel-hint";
     quantityHint.textContent = "اسحب لأعلى أو لأسفل للاختيار";
-    quantityField.append(quantityLabel, quantityPicker.wheel, quantityPicker.hiddenValue, quantityHint);
+    quantityField.append(quantityLabel, quantityPicker.trigger, quantityPicker.hiddenValue);
 
     const towersField = document.createElement("div");
     towersField.className = "device-field";
@@ -446,7 +574,7 @@
     const towersHint = document.createElement("div");
     towersHint.className = "wheel-hint";
     towersHint.textContent = "اسحب لأعلى أو لأسفل للاختيار";
-    towersField.append(towersLabel, towersPicker.wheel, towersPicker.hiddenValue, towersHint);
+    towersField.append(towersLabel, towersPicker.trigger, towersPicker.hiddenValue);
 
     const remove = document.createElement("button");
     remove.type = "button";
@@ -455,6 +583,7 @@
     remove.title = "حذف المجموعة";
     remove.setAttribute("aria-label", "حذف المجموعة رقم " + deviceCounter);
     remove.addEventListener("click", () => {
+      playPaperRustle();
       row.remove();
       renumberDevices();
       updateEmptyState();
@@ -474,8 +603,8 @@
       const number = index + 1;
       row.querySelector(".device-quantity").setAttribute("aria-label", "عدد الأجهزة في المجموعة " + number);
       row.querySelector(".tower-select").setAttribute("aria-label", "عدد الأبراج لكل جهاز في المجموعة " + number);
-      row.querySelectorAll(".number-wheel")[0].setAttribute("aria-label", "عدد الأجهزة في المجموعة " + number);
-      row.querySelectorAll(".number-wheel")[1].setAttribute("aria-label", "عدد الأبراج لكل جهاز في المجموعة " + number);
+      row.querySelectorAll(".number-choice")[0].setAttribute("aria-label", "عدد الأجهزة في المجموعة " + number);
+      row.querySelectorAll(".number-choice")[1].setAttribute("aria-label", "عدد الأبراج لكل جهاز في المجموعة " + number);
       row.querySelector(".remove-device").setAttribute("aria-label", "حذف المجموعة رقم " + number);
     });
   }
@@ -548,6 +677,7 @@
       if (index) details.appendChild(document.createElement("br"));
       details.appendChild(document.createTextNode(line));
     });
+    playCalculationChime();
   }
 
   document.getElementById("addDeviceButton").addEventListener("click", addDevice);
