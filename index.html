@@ -73,7 +73,7 @@
     }
     .number-choice small { color:#9ebbb3; font-size:10px; font-weight:normal; }
     .number-wheel {
-      width:100%; height:220px; overflow-y:auto; overscroll-behavior:contain; scroll-snap-type:y mandatory;
+      width:100%; height:200px; overflow-y:auto; overscroll-behavior:contain; scroll-snap-type:y mandatory;
       scrollbar-width:none; border:1px solid #315761; border-radius:13px;
       background:linear-gradient(180deg,#071a22,#0d2830 48%,#071a22);
       position:relative; outline:none; touch-action:pan-y;
@@ -102,7 +102,7 @@
     }
     .number-wheel::-webkit-scrollbar { display:none; }
     .number-wheel:focus-visible { border-color:var(--blue); box-shadow:0 0 0 3px #55c7e822; }
-    .wheel-options { padding:60px 0; }
+    .wheel-options { padding:80px 0; }
     .wheel-option {
       height:40px; display:flex; align-items:center; justify-content:center;
       scroll-snap-align:center; color:#789891; font-size:15px; font-weight:600;
@@ -415,8 +415,13 @@
 
   function closePicker(save) {
     if (!activePicker) return;
-    const { wheel, hiddenValue, trigger, originalParent } = activePicker;
-    if (save) trigger.querySelector("strong").textContent = hiddenValue.value;
+    const { wheel, hiddenValue, trigger, originalParent, startValue } = activePicker;
+    if (save) {
+      trigger.querySelector("strong").textContent = hiddenValue.value;
+    } else {
+      hiddenValue.value = String(startValue);
+      wheel.scrollTop = (startValue - Number(wheel.dataset.min)) * 40;
+    }
     pickerBackdrop.classList.remove("is-open");
     const pickerToRestore = wheel;
     window.setTimeout(() => {
@@ -430,7 +435,10 @@
 
   function openPicker(wheel, hiddenValue, trigger, title) {
     if (activePicker) closePicker(true);
-    activePicker = { wheel, hiddenValue, trigger, originalParent:wheel.parentElement };
+    activePicker = {
+      wheel, hiddenValue, trigger, originalParent:wheel.parentElement,
+      startValue:Number(hiddenValue.value)
+    };
     pickerTitle.textContent = title;
     pickerSlot.replaceChildren(wheel);
     wheel.scrollTop = (Number(hiddenValue.value) - Number(wheel.dataset.min)) * 40;
