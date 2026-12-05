@@ -373,31 +373,62 @@
     } catch (_) {}
   }
 
-  function playPaperRustle() {
+  function playTrashDeleteSound() {
     try {
       const ctx = getAudioContext();
       if (!ctx) return;
-      const duration = 0.19;
-      const buffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * duration), ctx.sampleRate);
+      const start = ctx.currentTime;
+
+      // A compact desktop-recycle-bin style sound: digital drop, soft bin clunk, then a lid tick.
+      const noiseLength = 0.24;
+      const buffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * noiseLength), ctx.sampleRate);
       const data = buffer.getChannelData(0);
       for (let i = 0; i < data.length; i += 1) {
-        const fade = Math.sin(Math.PI * i / data.length);
-        data[i] = (Math.random() * 2 - 1) * fade * (0.65 + 0.35 * Math.random());
+        const t = i / data.length;
+        const envelope = Math.pow(1 - t, 2.2);
+        data[i] = (Math.random() * 2 - 1) * envelope;
       }
-      const source = ctx.createBufferSource();
-      const filter = ctx.createBiquadFilter();
-      const gain = ctx.createGain();
-      source.buffer = buffer;
-      filter.type = "bandpass";
-      filter.frequency.value = 1900;
-      filter.Q.value = 0.65;
-      gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.10, ctx.currentTime + 0.025);
-      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
-      source.connect(filter);
-      filter.connect(gain);
-      gain.connect(ctx.destination);
-      source.start();
+
+      const noise = ctx.createBufferSource();
+      const noiseFilter = ctx.createBiquadFilter();
+      const noiseGain = ctx.createGain();
+      noise.buffer = buffer;
+      noiseFilter.type = "bandpass";
+      noiseFilter.frequency.setValueAtTime(1250, start);
+      noiseFilter.frequency.exponentialRampToValueAtTime(430, start + noiseLength);
+      noiseFilter.Q.value = 0.8;
+      noiseGain.gain.setValueAtTime(0.0001, start);
+      noiseGain.gain.exponentialRampToValueAtTime(0.075, start + 0.012);
+      noiseGain.gain.exponentialRampToValueAtTime(0.0001, start + noiseLength);
+      noise.connect(noiseFilter);
+      noiseFilter.connect(noiseGain);
+      noiseGain.connect(ctx.destination);
+      noise.start(start);
+
+      const drop = ctx.createOscillator();
+      const dropGain = ctx.createGain();
+      drop.type = "triangle";
+      drop.frequency.setValueAtTime(520, start + 0.035);
+      drop.frequency.exponentialRampToValueAtTime(145, start + 0.19);
+      dropGain.gain.setValueAtTime(0.0001, start + 0.035);
+      dropGain.gain.exponentialRampToValueAtTime(0.085, start + 0.055);
+      dropGain.gain.exponentialRampToValueAtTime(0.0001, start + 0.22);
+      drop.connect(dropGain);
+      dropGain.connect(ctx.destination);
+      drop.start(start + 0.035);
+      drop.stop(start + 0.23);
+
+      const click = ctx.createOscillator();
+      const clickGain = ctx.createGain();
+      click.type = "square";
+      click.frequency.setValueAtTime(1650, start + 0.205);
+      clickGain.gain.setValueAtTime(0.0001, start + 0.205);
+      clickGain.gain.exponentialRampToValueAtTime(0.022, start + 0.209);
+      clickGain.gain.exponentialRampToValueAtTime(0.0001, start + 0.245);
+      click.connect(clickGain);
+      clickGain.connect(ctx.destination);
+      click.start(start + 0.205);
+      click.stop(start + 0.25);
     } catch (_) {}
   }
 
@@ -714,7 +745,7 @@
     remove.title = "حذف المجموعة";
     remove.setAttribute("aria-label", "حذف المجموعة رقم " + deviceCounter);
     remove.addEventListener("click", () => {
-      playPaperRustle();
+      playTrashDeleteSound();
       row.remove();
       renumberDevices();
       updateEmptyState();
