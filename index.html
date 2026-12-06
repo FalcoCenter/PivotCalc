@@ -73,20 +73,20 @@
     }
     .number-choice small { color:#9ebbb3; font-size:10px; font-weight:normal; }
     .number-stepper {
-      width:100%; min-height:47px; display:grid; grid-template-columns:40px minmax(0,1fr) 40px;
-      align-items:center; gap:5px; padding:4px; border:1px solid #47717a; border-radius:12px;
+      width:100%; min-height:49px; display:flex; align-items:center; padding:4px;
+      border:1px solid #47717a; border-radius:12px;
       background:linear-gradient(145deg,#0b2630,#153b3d); box-shadow:inset 0 1px #ffffff12;
     }
-    .stepper-btn {
-      height:36px; border:1px solid #47717a; border-radius:9px; color:#f3d48e;
-      background:linear-gradient(145deg,#1d4a50,#102c35); font-size:23px; font-weight:bold;
-      line-height:1; cursor:pointer; touch-action:manipulation;
-    }
-    .stepper-btn:disabled { opacity:.3; cursor:not-allowed; }
     .stepper-value {
-      color:#f3d48e; font-size:20px; font-weight:bold; text-align:center;
-      font-variant-numeric:tabular-nums; user-select:none;
+      display:block; width:100%; min-width:0; height:39px; padding:5px 8px;
+      border:0; border-radius:8px; background:transparent; color:#f3d48e;
+      font:700 20px/1.3 inherit; text-align:center; font-variant-numeric:tabular-nums;
+      outline:none; touch-action:pan-y;
     }
+    .stepper-value:focus { box-shadow:inset 0 0 0 1px #55c7e8; }
+    .stepper-value::-webkit-inner-spin-button,
+    .stepper-value::-webkit-outer-spin-button { opacity:1; height:34px; cursor:pointer; }
+    .stepper-value { appearance:auto; -moz-appearance:number-input; }
 
     .number-wheel {
       width:100%; height:200px; overflow-y:auto; overscroll-behavior:contain; scroll-snap-type:y mandatory;
@@ -520,6 +520,7 @@
   const numberFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
   let deviceCounter = 0;
   let audioContext = null;
+  let calculationHasRun = false;
 
   function getAudioContext() {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -721,56 +722,46 @@
   }
 
   function createNumberWheel(min, max, initialValue, label) {
-    // Compact inline stepper: no popup and no large wheel DOM.
+    // Native numeric spinner: users can scroll/change up and down, type a value, or use device controls.
     const container = document.createElement("div");
     container.className = "number-stepper";
-    const hiddenValue = document.createElement("input");
-    hiddenValue.type = "hidden";
-    hiddenValue.value = String(initialValue);
-    hiddenValue.className = "wheel-value";
+    const field = document.createElement("input");
+    field.type = "number";
+    field.inputMode = "numeric";
+    field.min = String(min);
+    field.max = String(max);
+    field.step = "1";
+    field.value = String(initialValue);
+    field.className = "stepper-value wheel-value";
+    field.setAttribute("aria-label", label);
+    field.autocomplete = "off";
 
-    const down = document.createElement("button");
-    down.type = "button";
-    down.className = "stepper-btn";
-    down.textContent = "−";
-    down.setAttribute("aria-label", "تقليل " + label);
-
-    const value = document.createElement("output");
-    value.className = "stepper-value";
-    value.textContent = String(initialValue);
-    value.setAttribute("aria-live", "polite");
-    value.setAttribute("aria-label", label + "، القيمة الحالية " + initialValue);
-
-    const up = document.createElement("button");
-    up.type = "button";
-    up.className = "stepper-btn";
-    up.textContent = "+";
-    up.setAttribute("aria-label", "زيادة " + label);
-
-    function setValue(next, playSound) {
-      const safe = Math.max(min, Math.min(max, Number(next)));
-      if (safe === Number(hiddenValue.value)) return;
-      hiddenValue.value = String(safe);
-      value.textContent = String(safe);
-      value.setAttribute("aria-label", label + "، القيمة الحالية " + safe);
-      down.disabled = safe <= min;
-      up.disabled = safe >= max;
+    function normalize(playSound) {
+      let next = Number(field.value);
+      if (!Number.isFinite(next)) next = min;
+      next = Math.max(min, Math.min(max, Math.round(next)));
+      field.value = String(next);
       if (playSound) playTick();
       clearResults();
       message.textContent = "";
+      if (calculationHasRun) calculate();
     }
-    down.addEventListener("click", () => setValue(Number(hiddenValue.value) - 1, true));
-    up.addEventListener("click", () => setValue(Number(hiddenValue.value) + 1, true));
-    value.addEventListener("wheel", (event) => {
+    field.addEventListener("change", () => normalize(false));
+    field.addEventListener("blur", () => normalize(false));
+    field.addEventListener("wheel", (event) => {
       event.preventDefault();
-      setValue(Number(hiddenValue.value) + (event.deltaY < 0 ? 1 : -1), true);
+      const direction = event.deltaY < 0 ? 1 : -1;
+      const current = Number(field.value) || min;
+      field.value = String(Math.max(min, Math.min(max, current + direction)));
+      normalize(true);
     }, { passive:false });
-    container.append(down, value, up, hiddenValue);
-    down.disabled = initialValue <= min;
-    up.disabled = initialValue >= max;
-    return { hiddenValue, container };
+    field.addEventListener("input", () => {
+      clearResults();
+      message.textContent = "";
+    });
+    container.append(field);
+    return { hiddenValue: field, container };
   }
-
   function format(value) {
     return numberFormat.format(Number(value.toFixed(2)));
   }
@@ -846,6 +837,7 @@
   }
 
   function clearResults() {
+    calculationHasRun = false;
     ["baseLs", "baseM3", "baseGpm", "totalLs", "totalM3", "totalGpm"].forEach((id) => {
       document.getElementById(id).textContent = "—";
     });
@@ -881,10 +873,16 @@
       baseFlow += groupFlow;
       totalTowers += groupTowers;
       deviceCount += quantity;
-      breakdown.push("المجموعة " + (index + 1) + ": " + quantity + " جهاز × " + towers + " برج = " + format(groupFlow) + " لتر/ث");
+      const groupLoss = quantity * LOSS_PER_DEVICE;
+      breakdown.push("المجموعة " + (index + 1) + ": " + quantity + " جهاز × " + towers + " برج = " + format(groupFlow) + " لتر/ث بدون فاقد، والفاقد " + format(groupLoss) + " لتر/ث");
     }
     const addedLoss = deviceCount * LOSS_PER_DEVICE;
     const totalFlow = baseFlow + addedLoss;
+    if (!Number.isFinite(totalFlow) || !Number.isSafeInteger(baseFlow) || !Number.isSafeInteger(totalFlow)) {
+      message.textContent = "الأرقام المدخلة أكبر من نطاق الحساب الآمن. قلّل عدد الأجهزة أو الأبراج.";
+      clearResults();
+      return;
+    }
     const values = {
       baseLs: baseFlow,
       baseM3: baseFlow * 3.6,
@@ -913,6 +911,7 @@
       if (index) details.appendChild(document.createElement("br"));
       details.appendChild(document.createTextNode(line));
     });
+    calculationHasRun = true;
     playCalculationChime();
   }
 
