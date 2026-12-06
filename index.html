@@ -134,9 +134,12 @@
       user-select:none; cursor:pointer; transition:color .12s ease,background .12s ease;
     }
     .wheel-option.is-selected {
-      color:#f3d48e; font-size:23px; font-weight:bold;
-      background:linear-gradient(90deg,transparent,#e9bd611c,transparent);
-      border-top:1px solid #e9bd6155; border-bottom:1px solid #e9bd6155;
+      position:relative; z-index:2;
+      color:#fff2c5; font-size:25px; font-weight:900;
+      background:linear-gradient(90deg,rgba(233,189,97,.08),rgba(233,189,97,.34) 50%,rgba(233,189,97,.08));
+      border:1px solid rgba(255,215,132,.9); border-radius:9px;
+      text-shadow:0 0 7px rgba(255,218,142,.8),0 2px 4px #000;
+      box-shadow:inset 0 0 14px rgba(255,211,117,.2),0 0 13px rgba(233,189,97,.25);
     }
     .wheel-hint { color:#789891; font-size:10px; text-align:center; margin-top:5px; }
     .remove-device {
