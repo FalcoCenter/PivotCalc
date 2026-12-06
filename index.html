@@ -403,13 +403,6 @@
     <div class="hero-bottomline"><span>FALCO CENTER</span><span>PRECISION IN EVERY DROP</span></div>
   </header>
 
-  <section class="panel" aria-labelledby="user-heading">
-    <h2 id="user-heading">بيانات التشغيل</h2>
-    <p class="section-note">يمكنك كتابة اسم المشغّل اختياريًا لتظهر بياناته ضمن ملخص الحساب.</p>
-    <label for="username">اسم المشغّل</label>
-    <input id="username" type="text" maxlength="70" autocomplete="name" placeholder="اكتب اسم المشغّل (اختياري)">
-  </section>
-
   <section class="panel" aria-labelledby="devices-heading">
     <h2 id="devices-heading">تكوين أجهزة الري</h2>
     <p class="section-note">أدخل عدد الأجهزة المتشابهة وعدد الأبراج لكل جهاز. يمكنك إضافة أكثر من مجموعة عند اختلاف عدد الأبراج.</p>
@@ -469,11 +462,7 @@
         </div>
       </article>
     </div>
-    <div class="summary-box">
-      <div class="summary-title">ملخص الحساب</div>
-      <div class="details" id="details">أضف جهازًا واحدًا على الأقل ثم اضغط «احسب التصرف» لعرض النتائج.</div>
-      <div class="assumption">أساس التقدير الحالي: 10 لتر/ثانية لكل برج، مع إضافة 5 لتر/ثانية فاقدًا تقديريًا لكل جهاز. هذه قيمة تشغيلية افتراضية قابلة للتعديل وليست قياسًا فعليًا للتصرف.</div>
-    </div>
+    <div class="assumption">أساس التقدير: 10 لتر/ثانية لكل برج، مع إضافة 5 لتر/ثانية فاقدًا تقديريًا لكل جهاز. هذه قيمة افتراضية وليست قياسًا فعليًا للتصرف.</div>
   </section>
 
   <section class="app-download modern-app" aria-labelledby="app-download-heading">
@@ -730,66 +719,28 @@
   }
 
   function createNumberWheel(min, max, initialValue, label) {
-    // Native numeric spinner: users can scroll/change up and down, type a value, or use device controls.
-    const container = document.createElement("div");
-    container.className = "number-stepper";
-    const field = document.createElement("input");
-    field.type = "number";
-    field.inputMode = "numeric";
-    field.min = String(min);
-    field.max = String(max);
-    field.step = "1";
-    field.value = String(initialValue);
-    field.className = "stepper-value wheel-value";
-    field.setAttribute("aria-label", label);
-    field.autocomplete = "off";
-
-    const controls = document.createElement("div");
-    controls.className = "stepper-scroll-controls";
-    const up = document.createElement("button");
-    up.type = "button";
-    up.className = "stepper-scroll-btn";
-    up.textContent = "▲";
-    up.setAttribute("aria-label", "زيادة " + label);
-    const down = document.createElement("button");
-    down.type = "button";
-    down.className = "stepper-scroll-btn";
-    down.textContent = "▼";
-    down.setAttribute("aria-label", "تقليل " + label);
-    controls.append(up, down);
-
-    function normalize(playSound) {
+    // Native scrollable select list: tap to open, then scroll to the desired value.
+    const select = document.createElement("select");
+    select.className = "number-stepper wheel-value";
+    select.setAttribute("aria-label", label);
+    select.autocomplete = "off";
+    const fragment = document.createDocumentFragment();
+    for (let value = min; value <= max; value += 1) {
+      const option = document.createElement("option");
+      option.value = String(value);
+      option.textContent = value.toLocaleString("en-US");
+      if (value === initialValue) option.selected = true;
+      fragment.appendChild(option);
+    }
+    select.appendChild(fragment);
+    select.addEventListener("change", () => {
       const shouldRecalculate = calculationHasRun;
-      let next = Number(field.value);
-      if (!Number.isFinite(next)) next = min;
-      next = Math.max(min, Math.min(max, Math.round(next)));
-      field.value = String(next);
-      up.disabled = next >= max;
-      down.disabled = next <= min;
-      if (playSound) playTick();
+      playTick();
       clearResults();
       message.textContent = "";
       if (shouldRecalculate) calculate();
-    }
-    up.addEventListener("click", () => { field.value = String(Math.min(max, (Number(field.value) || min) + 1)); normalize(true); });
-    down.addEventListener("click", () => { field.value = String(Math.max(min, (Number(field.value) || min) - 1)); normalize(true); });
-    field.addEventListener("change", () => normalize(false));
-    field.addEventListener("blur", () => normalize(false));
-    field.addEventListener("wheel", (event) => {
-      event.preventDefault();
-      const direction = event.deltaY < 0 ? 1 : -1;
-      const current = Number(field.value) || min;
-      field.value = String(Math.max(min, Math.min(max, current + direction)));
-      normalize(true);
-    }, { passive:false });
-    field.addEventListener("input", () => {
-      clearResults();
-      message.textContent = "";
     });
-    up.disabled = initialValue >= max;
-    down.disabled = initialValue <= min;
-    container.append(field, controls);
-    return { hiddenValue: field, container };
+    return { hiddenValue: select, container: select };
   }
   function format(value) {
     return numberFormat.format(Number(value.toFixed(2)));
@@ -870,8 +821,6 @@
     ["baseLs", "baseM3", "baseGpm", "totalLs", "totalM3", "totalGpm"].forEach((id) => {
       document.getElementById(id).textContent = "—";
     });
-    document.getElementById("details").textContent =
-      "أضف جهازًا واحدًا على الأقل ثم اضغط «احسب التصرف» لعرض النتائج.";
   }
 
   function calculate() {
@@ -924,22 +873,6 @@
       document.getElementById(id).textContent = format(value);
     });
 
-    const lines = [
-      "إجمالي عدد الأجهزة: " + deviceCount + " جهاز",
-      "عدد المجموعات: " + rows.length,
-      "إجمالي الأبراج: " + totalTowers + " برج",
-      ...breakdown,
-      "الفاقد المضاف: " + format(addedLoss) + " لتر/ث (" + deviceCount + " × 5)",
-      "التصرف النهائي شامل الفاقد: " + format(totalFlow) + " لتر/ث"
-    ];
-    const operatorName = document.getElementById("username").value.trim();
-    if (operatorName) lines.unshift("اسم المشغّل: " + operatorName);
-    const details = document.getElementById("details");
-    details.replaceChildren();
-    lines.forEach((line, index) => {
-      if (index) details.appendChild(document.createElement("br"));
-      details.appendChild(document.createTextNode(line));
-    });
     calculationHasRun = true;
     playCalculationChime();
   }
@@ -953,7 +886,6 @@
     playResetSound();
     deviceList.replaceChildren();
     deviceCounter = 0;
-    document.getElementById("username").value = "";
     updateEmptyState();
     clearResults();
     message.textContent = "";
