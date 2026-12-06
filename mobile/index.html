@@ -443,7 +443,9 @@
     @media(prefers-reduced-motion:reduce) {
       .picker-popup { transition:none; }
     }
-  </style>
+    body.native-app { padding-bottom: 90px; }
+  body.native-app .app-download { display:none !important; }
+</style>
 </head>
 <body>
 <main class="container">
@@ -580,7 +582,9 @@
   </footer>
 </main>
 
-<script>
+<script type="module">
+import { Capacitor } from "@capacitor/core";
+import { AdMob, AdmobConsentStatus, BannerAdSize, BannerAdPosition } from "@capacitor-community/admob";
 (() => {
   "use strict";
   const LITERS_PER_TOWER = 10;
@@ -1195,6 +1199,28 @@
   updateEmptyState();
   addDevice();
 })();
+
+async function initializeBannerAds() {
+  if (!Capacitor.isNativePlatform()) return;
+  document.body.classList.add("native-app");
+  try {
+    let consent = await AdMob.requestConsentInfo();
+    if (consent.isConsentFormAvailable && consent.status === AdmobConsentStatus.REQUIRED) {
+      consent = await AdMob.showConsentForm();
+    }
+    if (!consent.canRequestAds) return;
+    await AdMob.initialize();
+    await AdMob.showBanner({
+      adId: "ca-app-pub-3940256099942544/6300978111",
+      adSize: BannerAdSize.ADAPTIVE_BANNER,
+      position: BannerAdPosition.BOTTOM_CENTER,
+      margin: 0
+    });
+  } catch (error) {
+    console.warn("AdMob banner is not available:", error);
+  }
+}
+window.addEventListener("load", initializeBannerAds);
 </script>
 </body>
 </html>
