@@ -80,7 +80,7 @@
     .stepper-value {
       display:block; width:100%; min-width:0; height:39px; padding:5px 8px;
       border:0; border-radius:8px; background:transparent; color:#f3d48e;
-      font:700 20px/1.3 inherit; text-align:center; font-variant-numeric:tabular-nums;
+      font-size:20px; font-weight:700; line-height:1.3; font-family:inherit; text-align:center; font-variant-numeric:tabular-nums;
       outline:none; touch-action:pan-y;
     }
     .stepper-value:focus { box-shadow:inset 0 0 0 1px #55c7e8; }
@@ -737,6 +737,7 @@
     field.autocomplete = "off";
 
     function normalize(playSound) {
+      const shouldRecalculate = calculationHasRun;
       let next = Number(field.value);
       if (!Number.isFinite(next)) next = min;
       next = Math.max(min, Math.min(max, Math.round(next)));
@@ -744,7 +745,7 @@
       if (playSound) playTick();
       clearResults();
       message.textContent = "";
-      if (calculationHasRun) calculate();
+      if (shouldRecalculate) calculate();
     }
     field.addEventListener("change", () => normalize(false));
     field.addEventListener("blur", () => normalize(false));
