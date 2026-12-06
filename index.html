@@ -73,10 +73,18 @@
     }
     .number-choice small { color:#9ebbb3; font-size:10px; font-weight:normal; }
     .number-stepper {
-      width:100%; min-height:49px; display:flex; align-items:center; padding:4px;
+      width:100%; min-height:49px; display:grid; grid-template-columns:minmax(0,1fr) 30px;
+      align-items:center; gap:4px; padding:4px;
       border:1px solid #47717a; border-radius:12px;
       background:linear-gradient(145deg,#0b2630,#153b3d); box-shadow:inset 0 1px #ffffff12;
     }
+    .stepper-scroll-controls { display:grid; grid-template-rows:1fr 1fr; gap:2px; height:39px; }
+    .stepper-scroll-btn {
+      min-width:28px; padding:0; border:1px solid #47717a; border-radius:5px;
+      color:#f3d48e; background:linear-gradient(145deg,#1d4a50,#102c35);
+      font-size:12px; line-height:1; cursor:pointer; touch-action:manipulation;
+    }
+    .stepper-scroll-btn:disabled { opacity:.3; cursor:not-allowed; }
     .stepper-value {
       display:block; width:100%; min-width:0; height:39px; padding:5px 8px;
       border:0; border-radius:8px; background:transparent; color:#f3d48e;
@@ -736,17 +744,35 @@
     field.setAttribute("aria-label", label);
     field.autocomplete = "off";
 
+    const controls = document.createElement("div");
+    controls.className = "stepper-scroll-controls";
+    const up = document.createElement("button");
+    up.type = "button";
+    up.className = "stepper-scroll-btn";
+    up.textContent = "▲";
+    up.setAttribute("aria-label", "زيادة " + label);
+    const down = document.createElement("button");
+    down.type = "button";
+    down.className = "stepper-scroll-btn";
+    down.textContent = "▼";
+    down.setAttribute("aria-label", "تقليل " + label);
+    controls.append(up, down);
+
     function normalize(playSound) {
       const shouldRecalculate = calculationHasRun;
       let next = Number(field.value);
       if (!Number.isFinite(next)) next = min;
       next = Math.max(min, Math.min(max, Math.round(next)));
       field.value = String(next);
+      up.disabled = next >= max;
+      down.disabled = next <= min;
       if (playSound) playTick();
       clearResults();
       message.textContent = "";
       if (shouldRecalculate) calculate();
     }
+    up.addEventListener("click", () => { field.value = String(Math.min(max, (Number(field.value) || min) + 1)); normalize(true); });
+    down.addEventListener("click", () => { field.value = String(Math.max(min, (Number(field.value) || min) - 1)); normalize(true); });
     field.addEventListener("change", () => normalize(false));
     field.addEventListener("blur", () => normalize(false));
     field.addEventListener("wheel", (event) => {
@@ -760,7 +786,9 @@
       clearResults();
       message.textContent = "";
     });
-    container.append(field);
+    up.disabled = initialValue >= max;
+    down.disabled = initialValue <= min;
+    container.append(field, controls);
     return { hiddenValue: field, container };
   }
   function format(value) {
