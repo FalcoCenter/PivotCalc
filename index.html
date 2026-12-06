@@ -816,7 +816,10 @@
   function closePicker(save) {
     if (!activePicker) return;
     window.clearTimeout(pickerCloseTimer);
-    const { wheel, hiddenValue, trigger, originalParent, startValue, shouldRecalculate } = activePicker;
+    const { wheel, hiddenValue, trigger, originalParent, startValue, shouldRecalculate, previousHtmlOverflow, previousBodyOverflow } = activePicker;
+    // Keep the page stationary while the user scrolls the picker itself.
+    document.documentElement.style.overflow = previousHtmlOverflow;
+    document.body.style.overflow = previousBodyOverflow;
     if (save) {
       hiddenValue.value = String(wheel.dataset.value || startValue);
       trigger.querySelector("strong").textContent = Number(hiddenValue.value).toLocaleString("en-US");
@@ -844,8 +847,13 @@
     activePicker = {
       wheel, hiddenValue, trigger, originalParent:wheel.parentElement,
       startValue:Number(hiddenValue.value),
-      shouldRecalculate:calculationHasRun
+      shouldRecalculate:calculationHasRun,
+      previousHtmlOverflow:document.documentElement.style.overflow,
+      previousBodyOverflow:document.body.style.overflow
     };
+    // Lock background-page scrolling; the wheel remains independently scrollable.
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
     pickerTitle.textContent = "";
     pickerSlot.replaceChildren(wheel);
     positionPicker(trigger);
