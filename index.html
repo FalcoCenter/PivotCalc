@@ -72,6 +72,22 @@
       font-size:19px; font-weight:bold; cursor:pointer; box-shadow:inset 0 1px #ffffff12;
     }
     .number-choice small { color:#9ebbb3; font-size:10px; font-weight:normal; }
+    .number-stepper {
+      width:100%; min-height:47px; display:grid; grid-template-columns:40px minmax(0,1fr) 40px;
+      align-items:center; gap:5px; padding:4px; border:1px solid #47717a; border-radius:12px;
+      background:linear-gradient(145deg,#0b2630,#153b3d); box-shadow:inset 0 1px #ffffff12;
+    }
+    .stepper-btn {
+      height:36px; border:1px solid #47717a; border-radius:9px; color:#f3d48e;
+      background:linear-gradient(145deg,#1d4a50,#102c35); font-size:23px; font-weight:bold;
+      line-height:1; cursor:pointer; touch-action:manipulation;
+    }
+    .stepper-btn:disabled { opacity:.3; cursor:not-allowed; }
+    .stepper-value {
+      color:#f3d48e; font-size:20px; font-weight:bold; text-align:center;
+      font-variant-numeric:tabular-nums; user-select:none;
+    }
+
     .number-wheel {
       width:100%; height:200px; overflow-y:auto; overscroll-behavior:contain; scroll-snap-type:y mandatory;
       scrollbar-width:none; border:1px solid #315761; border-radius:13px;
@@ -704,153 +720,55 @@
     } catch (_) {}
   }
 
-  let activePicker = null;
-
-  function closePicker(save) {
-    if (!activePicker) return;
-    const { wheel, hiddenValue, trigger, panel, startValue } = activePicker;
-    if (save) {
-      trigger.querySelector("strong").textContent = hiddenValue.value;
-    } else {
-      hiddenValue.value = String(startValue);
-      wheel.scrollTop = (startValue - Number(wheel.dataset.min)) * 40;
-      wheel.dataset.value = String(startValue);
-    }
-    panel.classList.remove("is-open");
-    trigger.setAttribute("aria-expanded", "false");
-    playPickerMotion(false);
-    activePicker = null;
-  }
-
-  function openPicker(wheel, hiddenValue, trigger, panel, title) {
-    if (activePicker) closePicker(true);
-    activePicker = {
-      wheel, hiddenValue, trigger, panel, startValue:Number(hiddenValue.value)
-    };
-    panel.querySelector(".picker-title").textContent = title;
-    wheel.scrollTop = (Number(hiddenValue.value) - Number(wheel.dataset.min)) * 40;
-    panel.classList.add("is-open");
-    trigger.setAttribute("aria-expanded", "true");
-    playPickerMotion(true);
-    requestAnimationFrame(() => wheel.focus({ preventScroll:true }));
-  }
-
-  document.addEventListener("click", (event) => {
-    if (activePicker && !activePicker.panel.contains(event.target) && !activePicker.trigger.contains(event.target)) {
-      closePicker(true);
-    }
-  });
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && activePicker) closePicker(false);
-  });
-
   function createNumberWheel(min, max, initialValue, label) {
-    const wheel = document.createElement("div");
-    wheel.className = "number-wheel";
-    wheel.tabIndex = 0;
-    wheel.setAttribute("role", "listbox");
-    wheel.setAttribute("aria-label", label);
-    wheel.dataset.min = String(min);
-    wheel.dataset.max = String(max);
-    wheel.dataset.value = String(initialValue);
-    const options = document.createElement("div");
-    options.className = "wheel-options";
-    const fragment = document.createDocumentFragment();
-    for (let value = min; value <= max; value += 1) {
-      const option = document.createElement("div");
-      option.className = "wheel-option";
-      option.textContent = String(value);
-      option.dataset.value = String(value);
-      option.setAttribute("role", "option");
-      option.setAttribute("aria-selected", value === initialValue ? "true" : "false");
-      if (value === initialValue) option.classList.add("is-selected");
-      fragment.appendChild(option);
-    }
-    options.appendChild(fragment);
-    wheel.appendChild(options);
+    // Compact inline stepper: no popup and no large wheel DOM.
+    const container = document.createElement("div");
+    container.className = "number-stepper";
     const hiddenValue = document.createElement("input");
     hiddenValue.type = "hidden";
     hiddenValue.value = String(initialValue);
     hiddenValue.className = "wheel-value";
-    let lastValue = initialValue;
-    let frame = 0;
-    function selectCentered(playSound) {
-      if (frame) cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        const index = Math.max(0, Math.min(max - min,
-          Math.round((wheel.scrollTop) / 40)));
-        const value = min + index;
-        if (value !== lastValue) {
-          lastValue = value;
-          wheel.dataset.value = String(value);
-          hiddenValue.value = String(value);
-          const previous = options.querySelector(".is-selected");
-          if (previous) {
-            previous.classList.remove("is-selected");
-            previous.setAttribute("aria-selected", "false");
-          }
-          const current = options.children[index];
-          if (current) {
-            current.classList.add("is-selected");
-            current.setAttribute("aria-selected", "true");
-          }
-          if (playSound) playTick();
-          clearResults();
-          message.textContent = "";
-        }
-      });
-    }
-    wheel.addEventListener("scroll", () => selectCentered(true), { passive:true });
-    options.addEventListener("click", (event) => {
-      const option = event.target.closest(".wheel-option");
-      if (!option) return;
-      const value = Number(option.dataset.value);
-      wheel.scrollTo({ top:(value - min) * 40, behavior:"smooth" });
-    });
-    wheel.addEventListener("keydown", (event) => {
-      if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
-      event.preventDefault();
-      const direction = event.key === "ArrowDown" ? 1 : -1;
-      const next = Math.max(min, Math.min(max, Number(hiddenValue.value) + direction));
-      wheel.scrollTo({ top:(next - min) * 40, behavior:"smooth" });
-    });
-    const container = document.createElement("div");
-    container.className = "number-picker-wrap";
-    const trigger = document.createElement("button");
-    trigger.type = "button";
-    trigger.className = "number-choice";
-    trigger.innerHTML = '<strong>' + initialValue + '</strong><small>اسحب للاختيار</small>';
-    trigger.setAttribute("aria-label", label + "، القيمة الحالية " + initialValue);
-    trigger.setAttribute("aria-expanded", "false");
-    trigger.addEventListener("click", () => {
-      if (activePicker && activePicker.trigger === trigger) {
-        closePicker(true);
-      } else {
-        openPicker(wheel, hiddenValue, trigger, panel, label);
-      }
-    });
 
-    const panel = document.createElement("div");
-    panel.className = "inline-picker";
-    panel.innerHTML = '<h3 class="picker-title">اختر الرقم</h3><p class="picker-subtitle">اسحب لأعلى أو لأسفل لتحديد القيمة</p>';
-    panel.appendChild(wheel);
-    const actions = document.createElement("div");
-    actions.className = "picker-actions";
-    const cancel = document.createElement("button");
-    cancel.type = "button";
-    cancel.className = "picker-cancel";
-    cancel.textContent = "إلغاء";
-    const confirm = document.createElement("button");
-    confirm.type = "button";
-    confirm.className = "picker-confirm";
-    confirm.textContent = "تم";
-    cancel.addEventListener("click", () => closePicker(false));
-    confirm.addEventListener("click", () => closePicker(true));
-    actions.append(cancel, confirm);
-    panel.appendChild(actions);
-    container.append(trigger, hiddenValue, panel);
-    return { wheel, hiddenValue, trigger, container };
+    const down = document.createElement("button");
+    down.type = "button";
+    down.className = "stepper-btn";
+    down.textContent = "−";
+    down.setAttribute("aria-label", "تقليل " + label);
+
+    const value = document.createElement("output");
+    value.className = "stepper-value";
+    value.textContent = String(initialValue);
+    value.setAttribute("aria-live", "polite");
+    value.setAttribute("aria-label", label + "، القيمة الحالية " + initialValue);
+
+    const up = document.createElement("button");
+    up.type = "button";
+    up.className = "stepper-btn";
+    up.textContent = "+";
+    up.setAttribute("aria-label", "زيادة " + label);
+
+    function setValue(next, playSound) {
+      const safe = Math.max(min, Math.min(max, Number(next)));
+      if (safe === Number(hiddenValue.value)) return;
+      hiddenValue.value = String(safe);
+      value.textContent = String(safe);
+      value.setAttribute("aria-label", label + "، القيمة الحالية " + safe);
+      down.disabled = safe <= min;
+      up.disabled = safe >= max;
+      if (playSound) playTick();
+      clearResults();
+      message.textContent = "";
+    }
+    down.addEventListener("click", () => setValue(Number(hiddenValue.value) - 1, true));
+    up.addEventListener("click", () => setValue(Number(hiddenValue.value) + 1, true));
+    value.addEventListener("wheel", (event) => {
+      event.preventDefault();
+      setValue(Number(hiddenValue.value) + (event.deltaY < 0 ? 1 : -1), true);
+    }, { passive:false });
+    container.append(down, value, up, hiddenValue);
+    down.disabled = initialValue <= min;
+    up.disabled = initialValue >= max;
+    return { hiddenValue, container };
   }
 
   function format(value) {
@@ -923,8 +841,6 @@
       const number = index + 1;
       row.querySelector(".device-quantity").setAttribute("aria-label", "عدد الأجهزة في المجموعة " + number);
       row.querySelector(".tower-select").setAttribute("aria-label", "عدد الأبراج لكل جهاز في المجموعة " + number);
-      row.querySelectorAll(".number-choice")[0].setAttribute("aria-label", "عدد الأجهزة في المجموعة " + number);
-      row.querySelectorAll(".number-choice")[1].setAttribute("aria-label", "عدد الأبراج لكل جهاز في المجموعة " + number);
       row.querySelector(".remove-device").setAttribute("aria-label", "حذف المجموعة رقم " + number);
     });
   }
@@ -1007,7 +923,6 @@
   document.getElementById("calculateButton").addEventListener("click", calculate);
   document.getElementById("resetButton").addEventListener("click", () => {
     playResetSound();
-    if (activePicker) closePicker(false);
     deviceList.replaceChildren();
     deviceCounter = 0;
     document.getElementById("username").value = "";
