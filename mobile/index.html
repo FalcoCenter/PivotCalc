@@ -1,150 +1,1200 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#102f3b">
-<meta name="description" content="Pivotcalc - حاسبة تصرف أجهزة الري المحوري.">
-<title>Pivotcalc | حاسبة الري المحوري</title>
-<style>
-:root{color-scheme:dark;--bg:#081a22;--panel:#102b35;--line:#28515a;--text:#edf7f2;--muted:#a8c2bd;--blue:#55c7e8;--green:#71c982;--gold:#e9bd61;--soil:#a87951;--danger:#ff9d91}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;padding:15px;background:radial-gradient(ellipse at 8% 8%,#173e49 0,transparent 34%),radial-gradient(ellipse at 92% 28%,#183b2d 0,transparent 30%),linear-gradient(145deg,#071820,#0a2229 55%,#171f1d);color:var(--text);font-family:Tahoma,Arial,sans-serif}
-.container{max-width:850px;margin:0 auto}
-.hero{padding:21px;margin-bottom:15px;border:1px solid #32616a;border-radius:21px;background:linear-gradient(120deg,#123b49,#12352f 62%,#3b3020)}
-.brand{display:flex;align-items:center;gap:13px}.logo{width:53px;height:53px;border-radius:17px;display:grid;place-items:center;background:linear-gradient(145deg,#68d1eb,#287c91);color:#06232b;font-size:28px;flex:none}
-.eyebrow{color:var(--gold);font-size:10px;font-weight:bold;letter-spacing:1px;margin-bottom:6px}h1{font-size:clamp(23px,5vw,31px);margin:0 0 7px}.subtitle{color:#d0e6df;margin:0;line-height:1.8;font-size:13px}
-.panel{background:linear-gradient(145deg,#102b35ed,#102a2de8);border:1px solid var(--line);border-radius:18px;padding:17px;margin:14px 0;box-shadow:0 10px 30px #0002}
-h2{font-size:17px;margin:0 0 7px}.note{color:var(--muted);font-size:12px;line-height:1.8;margin:0 0 14px}
-label{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}
-input,select{width:100%;min-width:0;background:#091e27;border:1px solid #315761;border-radius:11px;padding:12px;color:var(--text);font:inherit;outline:none}
-input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #55c7e822}
-.name-field{max-width:450px}
-.device-list{display:grid;gap:10px}
-.device-row{display:grid;grid-template-columns:minmax(0,1fr) 120px 40px;gap:9px;align-items:end;padding:11px;border:1px solid #31535a;border-radius:14px;background:linear-gradient(100deg,#142f37,#183a32)}
-.device-title{color:#e7f4ee;font-weight:bold;font-size:13px;margin-bottom:7px}.device-hint{color:#8fbab3;font-size:10px;margin-top:5px}
-.remove-device{width:40px;height:42px;border:1px solid #8d5148;border-radius:10px;background:#482d2b;color:#ffc0b4;font-size:21px}
-.toolbar{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
-button{font:inherit;cursor:pointer;transition:filter .15s ease}button:active{filter:brightness(.9)}
-.btn{border:0;border-radius:11px;padding:13px 16px;font-weight:bold}
-.add-btn{background:linear-gradient(135deg,#76d28a,#399b62);color:#08251a}
-.calculate-btn{flex:1;min-width:150px;background:linear-gradient(135deg,#67d2eb,#2699b9);color:#06232d}
-.reset-btn{background:#273d3b;color:#e5d5b4;border:1px solid #8b7046}
-.message{min-height:20px;margin-top:9px;color:var(--danger);font-size:12px}
-.empty-state{padding:18px;border:1px dashed #42666b;border-radius:12px;text-align:center;color:#9dbab4;font-size:12px;line-height:1.8;background:#0a2028}
-.results-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
-.result-card{border-radius:14px;padding:14px;background:#0a2028;border:1px solid #31515a}
-.result-card.with-loss{border-color:#8d7548;background:linear-gradient(145deg,#172f2c,#302b20)}
-.result-card h3{margin:0 0 5px;font-size:14px;color:#d9e9e2}.with-loss h3{color:#f1d28e}
-.result-caption{color:var(--muted);font-size:10px;margin-bottom:11px}
-.metric{padding:8px 0;border-top:1px solid #ffffff16}.metric:first-of-type{border-top:0}
-.metric-label{color:#9fbdb7;font-size:11px;margin-bottom:4px}
-.metric-value{color:var(--blue);font-size:clamp(21px,5vw,28px);font-weight:bold;direction:ltr;text-align:right}
-.with-loss .metric-value{color:var(--gold)}.metric-unit{color:#9fbdb7;font-size:10px;margin-top:2px}
-.details{color:var(--muted);font-size:12px;line-height:2;margin-top:12px;overflow-wrap:anywhere}
-.assumption{margin-top:11px;padding:10px 12px;border-right:3px solid var(--soil);background:#49362233;color:#d5c1a9;font-size:11px;line-height:1.8;border-radius:8px}
-footer{text-align:center;color:#91aaa3;font-size:11px;padding:16px 8px 18px;line-height:1.8}
-body.native-app{padding-bottom:100px}
-@media(max-width:560px){body{padding:10px}.hero{padding:17px}.panel{padding:14px}.results-grid{grid-template-columns:1fr}.device-row{grid-template-columns:minmax(0,1fr) 104px 38px;gap:7px;padding:9px}.remove-device{width:38px}.toolbar{gap:8px}.btn{padding:12px 13px}}
-@media(max-width:360px){.device-row{grid-template-columns:minmax(0,1fr) 92px 36px;gap:5px}.remove-device{width:36px}select{font-size:12px;padding:10px 6px}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102b3a">
+  <meta name="description" content="Pivotcalc - حاسبة تصرف أجهزة الري المحوري باللتر في الثانية والمتر المكعب في الساعة والجالون الأمريكي في الدقيقة.">
+  <title>Pivotcalc | حاسبة تصرف الري المحوري</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg:#081a22; --panel:#102b35; --panel2:#153640; --line:#28515a;
+      --text:#edf7f2; --muted:#a8c2bd; --blue:#55c7e8; --green:#71c982;
+      --gold:#e9bd61; --soil:#a87951; --danger:#ff9d91;
+    }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body {
+      margin:0; min-height:100vh; padding:20px;
+      background:
+        radial-gradient(ellipse at 8% 8%,#173e49 0,transparent 34%),
+        radial-gradient(ellipse at 92% 28%,#183b2d 0,transparent 30%),
+        linear-gradient(145deg,#071820,#0a2229 55%,#171f1d);
+      color:var(--text); font-family:Tahoma,Arial,sans-serif;
+    }
+    .container { max-width:980px; margin:0 auto; }
+    .hero {
+      position:relative; overflow:hidden; padding:27px; margin-bottom:18px;
+      border:1px solid #32616a; border-radius:24px;
+      background:linear-gradient(120deg,#123b49 0%,#12352f 58%,#3b3020 125%);
+      box-shadow:0 18px 50px #0003;
+    }
+    .hero:after {
+      content:""; position:absolute; width:210px; height:210px; left:-65px; top:-105px;
+      border:1px solid #e9bd6140; border-radius:50%; box-shadow:0 0 0 24px #e9bd6110,0 0 0 48px #e9bd6108;
+    }
+    .brand { display:flex; align-items:center; gap:15px; position:relative; z-index:1; }
+    .logo {
+      width:58px; height:58px; border-radius:18px; display:grid; place-items:center;
+      background:linear-gradient(145deg,#68d1eb,#287c91); color:#06232b;
+      font-size:30px; flex:none; box-shadow:0 8px 22px #0003;
+    }
+    h1 { font-size:clamp(24px,4vw,34px); margin:0 0 8px; letter-spacing:-.4px; }
+    .subtitle { color:#d0e6df; margin:0; line-height:1.9; font-size:14px; max-width:740px; }
+    .eyebrow { color:var(--gold); font-size:11px; font-weight:bold; letter-spacing:1.3px; margin-bottom:7px; }
+    .panel {
+      background:linear-gradient(145deg,#102b35ed,#102a2de8);
+      border:1px solid var(--line); border-radius:20px; padding:21px; margin:16px 0;
+      box-shadow:0 12px 34px #0002;
+    }
+    h2 { font-size:19px; margin:0 0 7px; }
+    .section-note { color:var(--muted); font-size:13px; line-height:1.8; margin:0 0 17px; }
+    label { display:block; color:var(--muted); font-size:13px; margin-bottom:8px; }
+    input,select {
+      width:100%; min-width:0; background:#091e27; border:1px solid #315761;
+      border-radius:12px; padding:13px; color:var(--text); font:inherit; outline:none;
+    }
+    input:focus,select:focus { border-color:var(--blue); box-shadow:0 0 0 3px #55c7e822; }
+    input[type=text] { max-width:460px; }
+    .device-list { display:grid; gap:11px; }
+    .device-row {
+      display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;
+      gap:10px; align-items:end; padding:13px;
+      border:1px solid #31535a; border-radius:15px;
+      background:linear-gradient(100deg,#142f37,#183a32);
+    }
+    .device-field label { margin-bottom:8px; }
+    .number-choice {
+      width:100%; min-height:43px; border:1px solid #47717a; border-radius:11px;
+      padding:8px 12px; display:flex; align-items:center; justify-content:center; gap:8px;
+      background:linear-gradient(145deg,#0b2630,#153b3d); color:#f3d48e;
+      font-size:19px; font-weight:bold; cursor:pointer; box-shadow:inset 0 1px #ffffff12;
+    }
+    .number-choice small { color:#9ebbb3; font-size:10px; font-weight:normal; }
+    .number-stepper {
+      width:100%; min-height:49px; display:grid; grid-template-columns:minmax(0,1fr) 30px;
+      align-items:center; gap:4px; padding:4px;
+      border:1px solid #47717a; border-radius:12px;
+      background:linear-gradient(145deg,#0b2630,#153b3d); box-shadow:inset 0 1px #ffffff12;
+    }
+    .stepper-scroll-controls { display:grid; grid-template-rows:1fr 1fr; gap:2px; height:39px; }
+    .stepper-scroll-btn {
+      min-width:28px; padding:0; border:1px solid #47717a; border-radius:5px;
+      color:#f3d48e; background:linear-gradient(145deg,#1d4a50,#102c35);
+      font-size:12px; line-height:1; cursor:pointer; touch-action:manipulation;
+    }
+    .stepper-scroll-btn:disabled { opacity:.3; cursor:not-allowed; }
+    .stepper-value {
+      display:block; width:100%; min-width:0; height:39px; padding:5px 8px;
+      border:0; border-radius:8px; background:transparent; color:#f3d48e;
+      font-size:20px; font-weight:700; line-height:1.3; font-family:inherit; text-align:center; font-variant-numeric:tabular-nums;
+      outline:none; touch-action:pan-y;
+    }
+    .stepper-value:focus { box-shadow:inset 0 0 0 1px #55c7e8; }
+    .stepper-value::-webkit-inner-spin-button,
+    .stepper-value::-webkit-outer-spin-button { opacity:1; height:34px; cursor:pointer; }
+    .stepper-value { appearance:auto; -moz-appearance:number-input; }
+
+    .number-wheel {
+      width:100%; height:160px; overflow-y:auto; overscroll-behavior:contain; scroll-snap-type:y mandatory;
+      scrollbar-width:none; border:1px solid #315761; border-radius:13px;
+      background:linear-gradient(180deg,#071a22,#0d2830 48%,#071a22);
+      position:relative; outline:none; touch-action:pan-y;
+    }
+    .number-picker-wrap { position:relative; width:100%; }
+    .inline-picker {
+      position:absolute; z-index:30; top:calc(100% + 7px); right:0; width:min(100%,260px);
+      padding:12px; border:1px solid rgba(177,225,230,.42); border-radius:17px;
+      background:linear-gradient(145deg,rgba(44,91,101,.94),rgba(12,37,49,.96) 58%,rgba(81,66,43,.93));
+      -webkit-backdrop-filter:blur(22px) saturate(155%); backdrop-filter:blur(22px) saturate(155%);
+      box-shadow:0 18px 42px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.18);
+      opacity:0; visibility:hidden; pointer-events:none; transform:translateY(-7px) scale(.98);
+      filter:blur(3px); transition:opacity .2s ease,transform .2s ease,filter .2s ease,visibility .2s ease;
+    }
+    .inline-picker.is-open { opacity:1; visibility:visible; pointer-events:auto; transform:translateY(0) scale(1); filter:blur(0); }
+    .inline-picker .number-wheel {
+      height:160px; border-color:rgba(167,220,224,.35);
+      background:linear-gradient(180deg,rgba(4,24,33,.54),rgba(25,68,75,.48) 48%,rgba(4,24,33,.54));
+      box-shadow:inset 0 1px 12px rgba(0,0,0,.2);
+    }
+    .picker-title { margin:0 0 5px; text-align:center; color:#f2d28c; font-size:13px; }
+    .picker-subtitle { margin:0 0 9px; text-align:center; color:#b4cbc4; font-size:10px; }
+    .picker-actions { display:flex; gap:8px; margin-top:9px; }
+    .picker-actions button { flex:1; border:0; border-radius:9px; padding:9px; font-size:12px; font-weight:bold; cursor:pointer; }
+    .picker-confirm { background:linear-gradient(135deg,#76d28a,#399b62); color:#08251a; }
+    .picker-cancel { background:#273d3b; color:#e5d5b4; border:1px solid #8b7046 !important; }
+    @media(prefers-reduced-motion:reduce) { .inline-picker { transition:none; } }
+    .number-wheel::-webkit-scrollbar { display:none; }
+    .number-wheel:focus-visible { border-color:var(--blue); box-shadow:0 0 0 3px #55c7e822; }
+    .wheel-options { padding:80px 0; }
+    .wheel-option {
+      height:40px; display:flex; align-items:center; justify-content:center;
+      scroll-snap-align:center; color:#789891; font-size:15px; font-weight:600;
+      user-select:none; cursor:pointer; transition:color .12s ease,background .12s ease;
+    }
+    .wheel-option.is-selected {
+      position:relative; z-index:2;
+      color:#fff2c5; font-size:25px; font-weight:900;
+      background:linear-gradient(90deg,rgba(233,189,97,.08),rgba(233,189,97,.34) 50%,rgba(233,189,97,.08));
+      border:1px solid rgba(255,215,132,.9); border-radius:9px;
+      text-shadow:0 0 7px rgba(255,218,142,.8),0 2px 4px #000;
+      box-shadow:inset 0 0 14px rgba(255,211,117,.2),0 0 13px rgba(233,189,97,.25);
+    }
+    .wheel-hint { color:#789891; font-size:10px; text-align:center; margin-top:5px; }
+    .remove-device {
+      width:44px; height:46px; border:1px solid #a94343; border-radius:11px;
+      background:linear-gradient(145deg,#672f32,#482326); color:#ff7777;
+      font-size:21px; cursor:pointer; display:grid; place-items:center;
+    }
+    .toolbar { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
+    button { font:inherit; transition:transform .16s ease,filter .16s ease,border-color .16s ease; }
+    button:hover { filter:brightness(1.08); transform:translateY(-1px); }
+    button:active { transform:translateY(0); }
+    button:focus-visible,a:focus-visible { outline:2px solid var(--gold); outline-offset:3px; }
+    .btn {
+      border:0; border-radius:12px; padding:13px 18px; font-weight:bold; cursor:pointer;
+    }
+    .add-btn { background:linear-gradient(135deg,#76d28a,#399b62); color:#08251a; }
+    .calculate-btn { flex:1; min-width:190px; background:linear-gradient(135deg,#67d2eb,#2699b9); color:#06232d; }
+    .reset-btn { background:#273d3b; color:#e5d5b4; border:1px solid #8b7046; }
+    .message { min-height:21px; margin-top:10px; color:var(--danger); font-size:13px; }
+    .empty-state {
+      padding:20px; border:1px dashed #42666b; border-radius:13px;
+      text-align:center; color:#9dbab4; font-size:13px; line-height:1.8;
+      background:#0a2028;
+    }
+    .results-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; align-items:stretch; perspective:1100px; }
+    .result-card {
+      position:relative; isolation:isolate; overflow:hidden; border-radius:19px; padding:18px;
+      background:linear-gradient(145deg,#1b4652 0%,#0c2731 48%,#071b23 100%);
+      border:1px solid #57909a; transform:translateZ(0);
+      box-shadow:0 13px 0 #06141a,0 19px 30px #0008,inset 0 2px 1px #ffffff35,inset 0 -3px 8px #0005;
+      transition:transform .22s ease,box-shadow .22s ease;
+    }
+    .result-card:before {
+      content:""; position:absolute; inset:0 0 auto; height:42%; pointer-events:none; z-index:-1;
+      background:linear-gradient(155deg,#ffffff20,transparent 70%);
+    }
+    .result-card:after {
+      content:""; position:absolute; width:150px; height:150px; left:-65px; bottom:-90px;
+      border-radius:50%; background:#55c7e812; filter:blur(2px); pointer-events:none;
+    }
+    .result-card:hover { transform:translateY(-4px) rotateX(1deg); box-shadow:0 17px 0 #06141a,0 25px 36px #0009,inset 0 2px 1px #ffffff40; }
+    .result-card.with-loss {
+      border-color:#b49354;
+      background:linear-gradient(145deg,#4a4932 0%,#253b35 46%,#172721 100%);
+      box-shadow:0 13px 0 #171b16,0 19px 30px #0008,inset 0 2px 1px #fff3,inset 0 -3px 8px #0006;
+    }
+    .result-card h3 { position:relative; margin:0 0 6px; font-size:15px; color:#e5fbf5; text-shadow:0 2px 3px #0008; }
+    .result-card.with-loss h3 { color:#ffe2a0; }
+    .result-caption { position:relative; color:#b5d0ca; font-size:11px; margin-bottom:14px; }
+    .metric {
+      position:relative; margin-top:9px; padding:11px 12px 10px; border-radius:12px;
+      border:1px solid #6da0a544;
+      background:linear-gradient(150deg,#0a2029,#153945 58%,#0b242d);
+      box-shadow:inset 0 2px 5px #0008,inset 0 1px #ffffff16,0 3px 0 #061820,0 6px 10px #0004;
+    }
+    .metric:first-of-type { margin-top:0; }
+    .with-loss .metric { border-color:#d6b66a55; background:linear-gradient(150deg,#1b2b27,#3b3b29 58%,#1a2923); box-shadow:inset 0 2px 5px #0008,inset 0 1px #ffffff18,0 3px 0 #111c16,0 6px 10px #0004; }
+    .metric-label { color:#a9cbc4; font-size:12px; margin-bottom:5px; text-shadow:0 1px 2px #000; }
+    .metric-value { color:#75def7; font-size:clamp(23px,4vw,31px); font-weight:bold; direction:ltr; text-align:right; line-height:1.2; text-shadow:0 2px 8px #55c7e855; }
+    .with-loss .metric-value { color:#ffda82; text-shadow:0 2px 8px #e9bd6155; }
+    .metric-unit { color:#9fbdb7; font-size:11px; margin-top:4px; letter-spacing:.5px; }
+    .summary-box {
+      margin-top:14px; padding:15px 17px; border:1px solid rgba(85,199,232,.28);
+      border-radius:15px; background:linear-gradient(120deg,rgba(12,39,48,.88),rgba(24,48,42,.82));
+      box-shadow:inset 0 1px rgba(255,255,255,.06);
+    }
+    .summary-title { color:#f1d28e; font-size:14px; font-weight:bold; margin-bottom:8px; }
+    .details { color:var(--muted); font-size:13px; line-height:2; overflow-wrap:anywhere; }
+    .assumption { margin-top:11px; padding:10px 12px; border-right:3px solid var(--soil); background:#49362233; color:#d5c1a9; font-size:11px; line-height:1.8; border-radius:8px; }
+    .app-download {
+      position:relative; overflow:hidden; display:grid; grid-template-columns:1.3fr .7fr;
+      gap:22px; align-items:center; padding:25px; margin:20px 0 12px;
+      border:1px solid #8b7548; border-radius:22px;
+      background:
+        radial-gradient(circle at 90% 10%,#28534d 0,transparent 42%),
+        linear-gradient(125deg,#173a3c,#172c31 62%,#3c3020);
+      box-shadow:0 16px 40px #0003;
+    }
+    .app-download h2 { margin:0 0 10px; font-size:22px; color:#f2d28c; }
+    .app-download p { margin:0; color:#c0d5ce; line-height:1.9; font-size:14px; }
+    .app-points { display:flex; flex-wrap:wrap; gap:8px; margin-top:15px; }
+    .app-points span { border:1px solid #55736c; background:#0a2428a8; border-radius:999px; padding:7px 10px; color:#dcebe4; font-size:11px; }
+    .app-side { text-align:center; }
+    .app-icon {
+      width:82px; height:82px; margin:0 auto 12px; border-radius:24px;
+      display:grid; place-items:center; font-size:42px;
+      background:linear-gradient(145deg,#79d7e8,#e9bd61); color:#12313a;
+      box-shadow:0 12px 30px #0005;
+    }
+    .app-name { color:#fff; font-weight:bold; font-size:18px; margin-bottom:5px; }
+    .app-platform { color:#b3c9c0; font-size:12px; margin-bottom:14px; }
+    .app-download-link {
+      display:inline-flex; justify-content:center; align-items:center; gap:8px;
+      width:100%; max-width:245px; border-radius:12px; padding:14px 16px;
+      background:linear-gradient(135deg,#f0d18b,#c18d3e); color:#182a27;
+      font-weight:bold; text-decoration:none; box-shadow:0 8px 22px #0003;
+    }
+    .app-status { margin-top:9px; color:#e6c77e; font-size:11px; line-height:1.7; }
+    /* Modern brand header */
+    .modern-hero { padding:24px 30px 18px; border-radius:28px; background:radial-gradient(ellipse at 78% 48%,#1c5b5c 0,transparent 38%),radial-gradient(ellipse at 8% 90%,#34462e 0,transparent 35%),linear-gradient(125deg,#0d2935 0%,#103c40 55%,#273629 100%); border-color:#46777a; }
+    .hero-topbar { display:flex; align-items:center; justify-content:space-between; gap:18px; padding-bottom:20px; border-bottom:1px solid #d4eee51c; position:relative; z-index:2; }
+    .brand-link { text-decoration:none; color:inherit; gap:11px; }
+    .brand-link .logo { width:44px; height:44px; border-radius:14px; font-size:24px; }
+    .brand-wordmark { display:flex; flex-direction:column; gap:3px; direction:ltr; }
+    .brand-wordmark strong { font-size:17px; letter-spacing:.2px; }
+    .brand-wordmark small { color:#a6c4ba; font-size:8px; letter-spacing:1.7px; }
+    .hero-nav { display:flex; align-items:center; gap:24px; }
+    .hero-nav a { color:#c5ddd5; font-size:12px; text-decoration:none; transition:color .2s; }
+    .hero-nav a:hover { color:var(--gold); }
+    .hero-version { color:#d5e7dc; border:1px solid #a9d7c53b; background:#071e2690; border-radius:999px; padding:8px 12px; font-size:10px; white-space:nowrap; }
+    .hero-version i,.app-kicker span { display:inline-block; width:6px; height:6px; border-radius:50%; background:#80d994; box-shadow:0 0 10px #80d994; margin-left:5px; }
+    .hero-main { min-height:275px; display:grid; grid-template-columns:1.2fr .8fr; align-items:center; gap:20px; padding:29px 0 20px; position:relative; z-index:1; }
+    .hero-copy { max-width:590px; }
+    .hero-copy .eyebrow { font-size:9px; letter-spacing:2px; color:#f0cf83; }
+    .hero-copy h1 { max-width:560px; font-size:clamp(28px,4.2vw,43px); line-height:1.45; margin:0 0 10px; }
+    .hero-copy h1 span { color:#82d5c0; }
+    .hero-copy .subtitle { max-width:510px; color:#c5ddd5; font-size:13px; }
+    .hero-cta { display:inline-flex; align-items:center; gap:24px; margin-top:19px; padding:12px 18px; border-radius:11px; color:#08272c; background:linear-gradient(135deg,#8ce0d0,#5bb8c7); text-decoration:none; font-size:12px; font-weight:bold; box-shadow:0 8px 22px #03151b66; }
+    .hero-cta span { font-size:18px; }
+    .hero-trust { margin-top:14px; color:#a9c8bd; font-size:10px; }
+    .hero-trust span { color:#85d89a; margin-left:5px; }
+    .hero-art { min-height:225px; position:relative; display:grid; place-items:center; }
+    .orbit { position:absolute; border:1px solid #9dd8ca30; border-radius:50%; transform:rotate(-24deg); }
+    .orbit-one { width:205px; height:130px; }
+    .orbit-two { width:265px; height:170px; transform:rotate(35deg); border-color:#eacb7840; }
+    .water-drop { width:112px; height:112px; display:grid; place-items:center; border-radius:34px 34px 38px 38px; font-size:56px; background:linear-gradient(145deg,#8de2e5,#25889b 65%,#145362); box-shadow:0 22px 45px #00151b88,inset 0 2px 3px #fff8; transform:rotate(-8deg); }
+    .hero-stat { position:absolute; display:flex; flex-direction:column; padding:9px 12px; min-width:120px; border:1px solid #b7ddd23b; border-radius:12px; background:#09252dcc; box-shadow:0 10px 25px #00151b66; backdrop-filter:blur(8px); }
+    .hero-stat small { color:#a9c9be; font-size:8px; letter-spacing:1px; }
+    .hero-stat strong { color:#f2d28c; font-size:19px; direction:ltr; text-align:right; }
+    .hero-stat strong b { font-size:10px; color:#b9d4c9; }
+    .hero-stat span { color:#a9c9be; font-size:9px; }
+    .stat-top { top:17px; right:0; }.stat-bottom { bottom:9px; left:0; }
+    .hero-spark { position:absolute; top:17px; left:25%; color:#e9bd61; font-size:22px; }
+    .hero-bottomline { display:flex; justify-content:space-between; color:#86aaa1; font-size:8px; letter-spacing:2px; direction:ltr; }
+    /* Premium Android download feature */
+    .modern-app { grid-template-columns:1.15fr .85fr; min-height:340px; padding:30px 34px; margin-top:25px; border-radius:28px; border:1px solid #668d75; background:radial-gradient(ellipse at 76% 50%,#285b4c 0,transparent 42%),radial-gradient(ellipse at 8% 8%,#1b5361 0,transparent 35%),linear-gradient(120deg,#0d2a32,#173d36 58%,#342b1c); }
+    .app-copy { position:relative; z-index:2; }
+    .app-kicker { color:#a8c9bd; font-size:9px; letter-spacing:1.5px; margin-bottom:12px; }
+    .app-copy h2 { color:#f4d58f; font-size:clamp(24px,3.5vw,34px); line-height:1.5; margin:0 0 9px; }
+    .app-copy h2 em { color:#91dfc8; font-style:normal; }
+    .app-copy p { max-width:480px; color:#c4d9d0; line-height:2; font-size:13px; }
+    .app-copy .app-points { gap:7px; margin:16px 0 18px; }
+    .app-copy .app-points span { border-color:#8bbba044; background:#08252b99; padding:7px 10px; }
+    .modern-app .app-download-link { width:auto; max-width:none; min-width:225px; justify-content:flex-start; gap:12px; padding:11px 16px; border-radius:13px; background:linear-gradient(135deg,#f5d994,#d4a84f); box-shadow:0 10px 25px #0005,inset 0 1px #fff9; }
+    .download-icon { width:38px; height:38px; display:grid; place-items:center; border-radius:10px; background:#203a31; color:#f6d78f; font-size:24px; }
+    .modern-app .app-download-link span:last-child { display:flex; flex-direction:column; gap:3px; }
+    .modern-app .app-download-link strong { font-size:13px; }
+    .modern-app .app-download-link small { font-size:9px; font-weight:normal; opacity:.75; }
+    .modern-app .app-status { text-align:right; color:#a9c9b9; font-size:10px; }
+    .app-visual { position:relative; min-height:280px; display:grid; place-items:center; overflow:hidden; }
+    .phone-glow { position:absolute; width:220px; height:220px; border-radius:50%; background:#75d6b51c; filter:blur(25px); }
+    .phone-frame { position:relative; width:164px; height:286px; padding:7px; border:2px solid #a9c9b6; border-radius:27px; background:linear-gradient(145deg,#d9e8dc,#304c43 25%,#0a2028 80%); transform:rotate(7deg); box-shadow:0 25px 45px #0008, inset 0 1px #fff; }
+    .phone-screen { height:100%; border-radius:20px; padding:23px 11px 12px; background:linear-gradient(160deg,#0c2932,#16433f 70%,#263326); position:relative; overflow:hidden; }
+    .phone-camera { position:absolute; z-index:2; width:42px; height:9px; top:12px; left:calc(50% - 21px); border-radius:10px; background:#07161c; }
+    .phone-brand { color:#e8f4e9; font-size:11px; font-weight:bold; text-align:center; }
+    .phone-brand span { color:#83d9e8; }
+    .phone-label { color:#a9c9b8; font-size:6px; letter-spacing:1.4px; text-align:center; margin-top:17px; }
+    .phone-screen-title { color:#f1d18c; font-size:12px; font-weight:bold; text-align:center; margin:5px 0 9px; }
+    .phone-result { padding:8px; margin:6px 0; border:1px solid #69c3d44a; border-radius:9px; background:linear-gradient(135deg,#1d5360,#0c2a35); display:flex; flex-direction:column; gap:4px; }
+    .phone-result small { color:#b8d7cf; font-size:8px; }
+    .phone-result strong { color:#80dced; font-size:16px; direction:ltr; text-align:right; }
+    .phone-result strong i { font-size:8px; font-style:normal; }
+    .phone-result.gold { border-color:#d7b56c55; background:linear-gradient(135deg,#4a4932,#263b31); }
+    .phone-result.gold strong { color:#f2d38b; }
+    .phone-units { display:flex; justify-content:space-around; color:#b7d0c4; font-size:7px; margin-top:10px; direction:ltr; }
+    .phone-homebar { position:absolute; width:48px; height:3px; bottom:6px; left:calc(50% - 24px); border-radius:5px; background:#d4e6d9aa; }
+    .app-orbit { position:absolute; border:1px solid #d5c0783b; border-radius:50%; }
+    .orbit-a { width:255px; height:180px; transform:rotate(28deg); }.orbit-b { width:205px; height:260px; transform:rotate(-32deg); border-color:#8ed8c33b; }
+    .app-float-tag { position:absolute; right:2%; bottom:24px; padding:8px 11px; border:1px solid #9dc8b44d; border-radius:10px; color:#d4e7dc; background:#0b292dcc; font-size:8px; letter-spacing:1px; transform:rotate(-5deg); }
+    .app-float-tag b { color:#f0d18c; margin-right:7px; }
+    @media(max-width:620px) {
+      .modern-hero { padding:17px 16px 14px; border-radius:22px; }
+      .hero-topbar { gap:8px; padding-bottom:14px; }
+      .brand-link .logo { width:39px; height:39px; font-size:21px; }
+      .brand-wordmark strong { font-size:15px; }
+      .hero-nav { gap:11px; }
+      .hero-nav a { font-size:10px; }
+      .hero-version { display:none; }
+      .hero-main { grid-template-columns:1fr; gap:3px; padding:22px 0 13px; }
+      .hero-copy h1 { font-size:28px; }
+      .hero-copy .subtitle { font-size:12px; }
+      .hero-art { min-height:185px; margin-top:5px; }
+      .water-drop { width:88px; height:88px; font-size:44px; border-radius:27px; }
+      .orbit-one { width:175px; height:110px; }.orbit-two { width:220px; height:145px; }
+      .hero-stat { min-width:105px; padding:7px 9px; }.stat-top { right:3%; top:7px; }.stat-bottom { left:2%; bottom:5px; }
+      .hero-bottomline { font-size:7px; }
+      .modern-app { grid-template-columns:1fr; padding:24px 18px 18px; gap:3px; border-radius:22px; }
+      .app-copy { text-align:center; }.app-copy p { font-size:12px; }
+      .app-copy .app-points { justify-content:center; }
+      .modern-app .app-download-link { justify-content:center; }
+      .modern-app .app-status { text-align:center; }
+      .app-visual { min-height:290px; margin-top:8px; }
+      .app-float-tag { right:5%; bottom:17px; }
+    }
+    @media(max-width:390px) {
+      .hero-nav { gap:8px; }.hero-nav a { font-size:9px; }
+      .hero-copy h1 { font-size:25px; }
+      .hero-trust { font-size:9px; }
+    }
+
+    footer { text-align:center; color:#91aaa3; font-size:12px; padding:15px 8px 23px; line-height:1.9; }
+    .developer-credit { margin-top:8px; display:flex; justify-content:center; align-items:center; gap:6px; direction:ltr; }
+    .developer-credit span { color:#9aaba6; font-size:11px; letter-spacing:.2px; }
+    .developer-credit strong { color:var(--gold); font-size:12px; letter-spacing:.35px; }
+    @media(max-width:620px) {
+      body { padding:12px; }
+      .hero { padding:20px 17px; }
+      .panel { padding:16px; }
+      .device-row { grid-template-columns:minmax(0,1fr) minmax(0,1fr) 38px; gap:7px; padding:10px; }
+      .remove-device { width:38px; height:43px; }
+      .results-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+      .result-card { padding:12px 9px; border-radius:14px; box-shadow:0 8px 0 #06141a,0 13px 20px #0007,inset 0 1px #ffffff30; }
+      .result-card.with-loss { box-shadow:0 8px 0 #171b16,0 13px 20px #0007,inset 0 1px #fff3; }
+      .result-card h3 { font-size:12px; line-height:1.6; }
+      .result-caption { font-size:10px; line-height:1.6; min-height:32px; margin-bottom:9px; }
+      .metric { padding:8px 7px; margin-top:7px; border-radius:10px; box-shadow:inset 0 2px 4px #0007,0 2px 0 #061820,0 4px 7px #0004; }
+      .metric-label { font-size:10px; line-height:1.5; }
+      .metric-value { font-size:clamp(17px,5vw,23px); }
+      .metric-unit { font-size:9px; }
+      .summary-box { padding:12px; }
+      .app-download { grid-template-columns:1fr; text-align:center; padding:21px 16px; }
+      .app-points { justify-content:center; }
+      .app-side { padding-top:5px; }
+    }
+    @media(max-width:390px) {
+      .device-row { grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px; gap:5px; }
+      .remove-device { width:36px; }
+      .device-field label { font-size:11px; }
+      .device-field input,.device-field select { padding:11px 7px; font-size:13px; }
+    }
+
+    /* Floating glass wheel picker, anchored to the active field */
+    .wheel-control { width:100%; }
+    .wheel-host { display:none; }
+    .number-choice {
+      width:100%; min-height:43px; border:1px solid #47717a; border-radius:11px;
+      padding:8px 12px; display:flex; align-items:center; justify-content:center; gap:8px;
+      background:linear-gradient(145deg,#0b2630,#153b3d); color:#f3d48e;
+      font-size:19px; font-weight:bold; cursor:pointer; box-shadow:inset 0 1px #ffffff12;
+    }
+    .number-choice small { color:#9ebbb3; font-size:10px; font-weight:normal; }
+    .picker-popup {
+      position:fixed; z-index:1200; height:212px; padding:7px;
+      overflow:hidden; border:1px solid rgba(190,235,232,.38); border-radius:22px;
+      background:linear-gradient(145deg,rgba(172,224,221,.25),rgba(18,54,63,.78) 48%,rgba(20,35,39,.82));
+      -webkit-backdrop-filter:blur(24px) saturate(165%);
+      backdrop-filter:blur(24px) saturate(165%);
+      box-shadow:0 18px 48px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.26),inset 0 -1px rgba(255,255,255,.08);
+      opacity:0; visibility:hidden; pointer-events:none;
+      transform:translateY(8px) scale(.97);
+      transition:opacity .18s ease,transform .18s ease,visibility .18s ease;
+    }
+    .picker-popup.is-open {
+      opacity:1; visibility:visible; pointer-events:auto;
+      transform:translateY(0) scale(1);
+    }
+    .picker-popup::before {
+      content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit;
+      background:linear-gradient(125deg,rgba(255,255,255,.13),transparent 38%,rgba(110,222,215,.08));
+    }
+    .picker-popup-title { display:none; }
+    .picker-popup-glow { display:none; }
+    .picker-number-input {
+      display:block; position:relative; z-index:2; width:100%; height:34px; margin:0 0 6px;
+      padding:4px 8px; border:1px solid rgba(245,216,151,.55); border-radius:9px;
+      background:rgba(5,25,33,.78); color:#ffe3a0; text-align:center;
+      font:700 17px Tahoma,Arial,sans-serif; outline:none; direction:ltr;
+    }
+    .picker-number-input:focus { border-color:#f2d28c; box-shadow:0 0 0 2px rgba(233,189,97,.18); }
+    .picker-wheel-slot { position:relative; z-index:1; }
+    .picker-center-mark {
+      position:absolute; z-index:0; top:50%; left:7px; right:7px; height:40px;
+      transform:translateY(-50%); border-top:1px solid rgba(245,216,151,.55);
+      border-bottom:1px solid rgba(245,216,151,.55);
+      background:linear-gradient(90deg,transparent,rgba(232,190,103,.15),transparent);
+      pointer-events:none;
+    }
+    .number-wheel {
+      width:100%; height:200px; overflow-y:auto; overscroll-behavior:contain;
+      scroll-snap-type:y mandatory; scrollbar-width:none; border-radius:14px;
+      background:linear-gradient(180deg,rgba(3,20,28,.16),rgba(3,20,28,.3) 50%,rgba(3,20,28,.16));
+      position:relative; outline:none; touch-action:pan-y;
+    }
+    .number-wheel::-webkit-scrollbar { display:none; }
+    .wheel-options { padding:0; transform-style:preserve-3d; }
+    .wheel-option {
+      height:40px; display:flex; align-items:center; justify-content:center;
+      scroll-snap-align:center; color:#c1d8d3; font-size:16px; font-weight:600;
+      text-shadow:0 2px 5px #0008; user-select:none; cursor:pointer;
+      backface-visibility:hidden; transform-origin:center center;
+    }
+    .wheel-option.is-selected {
+      position:relative; z-index:2; color:#ffe3a0; font-size:25px; font-weight:bold;
+      text-shadow:0 0 14px rgba(233,189,97,.55),0 2px 4px #000;
+    }
+    @media(max-width:620px) {
+      .picker-popup { height:212px; padding:7px; }
+      .number-wheel { height:196px; }
+      .picker-popup-title { margin-bottom:6px; }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      .picker-popup { transition:none; }
+    }
+  </style>
 </head>
 <body>
 <main class="container">
-<header class="hero"><div class="brand"><div class="logo" aria-hidden="true">💧</div><div><div class="eyebrow">FALCO CENTER · IRRIGATION TOOLS</div><h1>Pivotcalc</h1><p class="subtitle">حاسبة تصرف أجهزة الري المحوري — أضف أجهزتك وحدد عدد الأبراج واحصل على التصرف التقديري.</p></div></div></header>
-<section class="panel"><h2>بيانات التشغيل</h2><p class="note">اسم المشغّل اختياري ويظهر في ملخص الحساب.</p><div class="name-field"><label for="username">اسم المشغّل</label><input id="username" type="text" maxlength="70" placeholder="اكتب اسم المشغّل (اختياري)"></div></section>
-<section class="panel"><h2>تكوين أجهزة الري</h2><p class="note">أضف كل جهاز منفصلًا واختر عدد الأبراج من 1 إلى 24 برجًا.</p><div class="device-list" id="deviceList"><div class="empty-state" id="emptyState">لم تتم إضافة أجهزة بعد.<br>اضغط «إضافة جهاز» للبدء.</div></div><div class="toolbar"><button class="btn add-btn" id="addDeviceButton" type="button">＋ إضافة جهاز</button></div><div class="toolbar"><button class="btn calculate-btn" id="calculateButton" type="button">احسب التصرف</button><button class="btn reset-btn" id="resetButton" type="button">↺ تصفير</button></div><div class="message" id="message" role="alert" aria-live="polite"></div></section>
-<section class="panel" aria-live="polite"><h2>نتائج التصرف</h2><p class="note">قارن التصرف الأساسي بالتصرف بعد إضافة الفاقد التقديري.</p><div class="results-grid">
-<article class="result-card"><h3>بدون فاقد</h3><div class="result-caption">التصرف الأساسي للأجهزة</div>
-<div class="metric"><div class="metric-label">لتر في الثانية</div><div class="metric-value" id="baseLs">—</div><div class="metric-unit">L/s</div></div>
-<div class="metric"><div class="metric-label">متر مكعب في الساعة</div><div class="metric-value" id="baseM3">—</div><div class="metric-unit">m³/h</div></div>
-<div class="metric"><div class="metric-label">جالون أمريكي في الدقيقة</div><div class="metric-value" id="baseGpm">—</div><div class="metric-unit">US GPM</div></div></article>
-<article class="result-card with-loss"><h3>شامل الفاقد</h3><div class="result-caption">التصرف الأساسي + الفاقد لكل جهاز</div>
-<div class="metric"><div class="metric-label">لتر في الثانية</div><div class="metric-value" id="totalLs">—</div><div class="metric-unit">L/s</div></div>
-<div class="metric"><div class="metric-label">متر مكعب في الساعة</div><div class="metric-value" id="totalM3">—</div><div class="metric-unit">m³/h</div></div>
-<div class="metric"><div class="metric-label">جالون أمريكي في الدقيقة</div><div class="metric-value" id="totalGpm">—</div><div class="metric-unit">US GPM</div></div></article>
-</div><div class="details" id="details">أضف جهازًا واحدًا على الأقل ثم اضغط «احسب التصرف».</div><div class="assumption">أساس التقدير: 10 لتر/ثانية لكل برج، مع إضافة 5 لتر/ثانية فاقدًا تقديريًا لكل جهاز، وليس لكل برج. الفاقد افتراض تشغيلي وليس قياسًا فعليًا.</div></section>
-<footer>Pivotcalc · أداة مساعدة لتقدير تصرف أجهزة الري المحوري<br>النتائج تقديرية ولا تغني عن قياس التصرف الفعلي أو مراجعة التصميم الهيدروليكي.</footer>
+  <header class="hero modern-hero">
+    <div class="hero-topbar">
+      <a class="brand brand-link" href="#" aria-label="Pivotcalc - الصفحة الرئيسية">
+        <span class="logo" aria-hidden="true">💧</span>
+        <span class="brand-wordmark"><strong>Pivotcalc</strong><small>BY FALCO CENTER</small></span>
+      </a>
+      <nav class="hero-nav" aria-label="التنقل الرئيسي">
+        <a href="#devices-heading">الحاسبة</a>
+        <a href="#results-heading">النتائج</a>
+        <a href="#app-download-heading">تطبيق الهاتف</a>
+      </nav>
+      <span class="hero-version"><i></i> أداة تشغيل ذكية</span>
+    </div>
+    <div class="hero-main">
+      <div class="hero-copy">
+        <div class="eyebrow">SMART IRRIGATION · FLOW CALCULATOR</div>
+        <h1>احسب تصرف أجهزة الري <span>بدقة ووضوح</span></h1>
+        <p class="subtitle">أداة عملية لمشغّلي ومهندسي الري المحوري. كوّن أجهزة موقعك، واحصل على تقدير فوري للتصرف مع الفاقد وبدونه.</p>
+        <a class="hero-cta" href="#devices-heading">ابدأ الحساب <span aria-hidden="true">←</span></a>
+        <div class="hero-trust"><span>●</span> بسيطة · سريعة · مصممة للتشغيل اليومي</div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="water-drop">💧</div>
+        <div class="hero-stat stat-top"><small>FLOW RATE</small><strong> L/s</strong><span>التصرف اللحظي</span></div>
+        <div class="hero-stat stat-bottom"><small>UNIT CONVERSION</small><strong>3 <b>وحدات</b></strong><span>نتائج واضحة وسريعة</span></div>
+        <div class="hero-spark">✦</div>
+      </div>
+    </div>
+    <div class="hero-bottomline"><span>FALCO CENTER</span><span>PRECISION IN EVERY DROP</span></div>
+  </header>
+
+  <section class="panel" aria-labelledby="devices-heading">
+    <h2 id="devices-heading">تكوين أجهزة الري</h2>
+    <p class="section-note">أدخل عدد الأجهزة المتشابهة وعدد الأبراج لكل جهاز. يمكنك إضافة أكثر من مجموعة عند اختلاف عدد الأبراج.</p>
+    <div class="device-list" id="deviceList">
+      <div class="empty-state" id="emptyState">لم تتم إضافة مجموعات بعد.<br>اضغط «＋ إضافة جهاز» لإضافة أول مجموعة.</div>
+    </div>
+    <div class="toolbar">
+      <button class="btn add-btn" id="addDeviceButton" type="button">＋ إضافة جهاز</button>
+    </div>
+    <div class="toolbar">
+      <button class="btn calculate-btn" id="calculateButton" type="button">احسب التصرف</button>
+      <button class="btn reset-btn" id="resetButton" type="button">↺ تصفير الحاسبة</button>
+    </div>
+    <div class="message" id="message" role="alert" aria-live="polite"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="results-heading" aria-live="polite">
+    <h2 id="results-heading">نتائج التصرف</h2>
+    <p class="section-note">مقارنة واضحة للتصرف الأساسي والتصرف بعد إضافة الفاقد التقديري.</p>
+    <div class="results-grid">
+      <article class="result-card">
+        <h3>التصرف بدون فاقد</h3>
+        <div class="result-caption">القيمة الأساسية حسب عدد الأبراج</div>
+        <div class="metric">
+          <div class="metric-label">لتر في الثانية</div>
+          <div class="metric-value" id="baseLs">—</div>
+          <div class="metric-unit">L/s</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">متر مكعب في الساعة</div>
+          <div class="metric-value" id="baseM3">—</div>
+          <div class="metric-unit">m³/h</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">جالون أمريكي في الدقيقة</div>
+          <div class="metric-value" id="baseGpm">—</div>
+          <div class="metric-unit">US GPM</div>
+        </div>
+      </article>
+      <article class="result-card with-loss">
+        <h3>التصرف شامل الفاقد</h3>
+        <div class="result-caption">التصرف الأساسي + الفاقد التقديري لكل جهاز</div>
+        <div class="metric">
+          <div class="metric-label">لتر في الثانية</div>
+          <div class="metric-value" id="totalLs">—</div>
+          <div class="metric-unit">L/s</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">متر مكعب في الساعة</div>
+          <div class="metric-value" id="totalM3">—</div>
+          <div class="metric-unit">m³/h</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">جالون أمريكي في الدقيقة</div>
+          <div class="metric-value" id="totalGpm">—</div>
+          <div class="metric-unit">US GPM</div>
+        </div>
+      </article>
+    </div>
+    <div class="assumption">أساس التقدير: 10 لتر/ثانية لكل برج، مع إضافة 5 لتر/ثانية فاقدًا تقديريًا لكل جهاز. هذه قيمة افتراضية وليست قياسًا فعليًا للتصرف.</div>
+  </section>
+
+  <section class="app-download modern-app" aria-labelledby="app-download-heading">
+    <div class="app-copy">
+      <div class="app-kicker"><span></span> YOUR FIELD TOOL, NOW ON ANDROID</div>
+      <h2 id="app-download-heading">الحاسبة معك، <em>في كل موقع.</em></h2>
+      <p>حمّل تطبيق Pivotcalc على هاتفك واستخدم أدوات تقدير تصرف أجهزة الري المحوري بسهولة أثناء العمل. تنزيل مباشر لملف التطبيق.</p>
+      <div class="app-points" aria-label="مميزات التطبيق">
+        <span>✓ واجهة عربية</span><span>✓ حساب سريع</span><span>✓ مصمم للهاتف</span><span>✓ مجاني</span>
+      </div>
+      <a class="app-download-link" href="https://github.com/FalcoCenter/PivotCalc/releases/download/v1.0.0-beta.3/Pivotcalc.apk">
+        <span class="download-icon" aria-hidden="true">↓</span><span><strong>تحميل التطبيق</strong><small>ملف Android APK · Beta 2</small></span>
+      </a>
+      <div class="app-status">يبدأ تنزيل ملف APK مباشرةً على جهازك.</div>
+    </div>
+    <div class="app-visual" aria-hidden="true">
+      <div class="phone-glow"></div>
+      <div class="phone-frame">
+        <div class="phone-camera"></div>
+        <div class="phone-screen">
+          <div class="phone-brand"><span>💧</span> Pivotcalc</div>
+          <div class="phone-label">FLOW CALCULATOR</div>
+          <div class="phone-screen-title">نتائج التصرف</div>
+          <div class="phone-result"><small>بدون فاقد</small><strong>75.00 <i>L/s</i></strong></div>
+          <div class="phone-result gold"><small>شامل الفاقد</small><strong>80.00 <i>L/s</i></strong></div>
+          <div class="phone-units"><span>L/s</span><span>m³/h</span><span>US GPM</span></div>
+          <div class="phone-homebar"></div>
+        </div>
+      </div>
+      <div class="app-orbit orbit-a"></div><div class="app-orbit orbit-b"></div>
+      <div class="app-float-tag">ANDROID APP <b>↗</b></div>
+    </div>
+  </section>
+
+  <footer>
+    Pivotcalc · أداة مساعدة لتقدير تصرف أجهزة الري المحوري<br>
+    النتائج تقديرية ولا تغني عن قياس التصرف الفعلي أو مراجعة التصميم الهيدروليكي.
+    <div class="developer-credit"><span>Implemented by</span><strong>Falco-center</strong></div>
+  </footer>
 </main>
-<script type="module">
-import { Capacitor } from '@capacitor/core';
-import { AdMob, AdmobConsentStatus, BannerAdSize, BannerAdPosition } from '@capacitor-community/admob';
+
+<script>
 (() => {
-"use strict";
-const LITERS_PER_TOWER=10,LOSS_PER_DEVICE=5,MAX_TOWERS=24,LS_TO_GPM=15.850323141;
-const list=document.getElementById("deviceList"),message=document.getElementById("message");
-const fmt=new Intl.NumberFormat("en-US",{maximumFractionDigits:2});
-const format=value=>fmt.format(Number(value.toFixed(2)));
-let counter=0;
-function clearResults(){
-["baseLs","baseM3","baseGpm","totalLs","totalM3","totalGpm"].forEach(id=>document.getElementById(id).textContent="—");
-document.getElementById("details").textContent="أضف جهازًا واحدًا على الأقل ثم اضغط «احسب التصرف».";
-}
-function updateEmpty(){
-let empty=document.getElementById("emptyState");
-if(list.querySelectorAll(".device-row").length===0&&!empty){
-empty=document.createElement("div");empty.className="empty-state";empty.id="emptyState";
-empty.append("لم تتم إضافة أجهزة بعد.");empty.appendChild(document.createElement("br"));empty.append("اضغط «إضافة جهاز» للبدء.");list.appendChild(empty);
-}else if(empty&&list.querySelectorAll(".device-row").length>0)empty.remove();
-}
-function renumber(){
-list.querySelectorAll(".device-row").forEach((row,index)=>{
-const number=index+1;row.querySelector(".device-title").textContent="الجهاز رقم "+number;
-row.querySelector("select").setAttribute("aria-label","عدد أبراج الجهاز رقم "+number);
-row.querySelector(".remove-device").setAttribute("aria-label","حذف الجهاز رقم "+number);
-});
-}
-function addDevice(){
-counter++;const row=document.createElement("div");row.className="device-row";
-const info=document.createElement("div"),title=document.createElement("div"),hint=document.createElement("div");
-title.className="device-title";title.textContent="الجهاز رقم "+counter;
-hint.className="device-hint";hint.textContent="10 لتر/ث لكل برج قبل الفاقد";info.append(title,hint);
-const field=document.createElement("div"),label=document.createElement("label"),select=document.createElement("select");
-label.textContent="عدد الأبراج";select.setAttribute("aria-label","عدد أبراج الجهاز رقم "+counter);
-for(let n=1;n<=MAX_TOWERS;n++){const option=document.createElement("option");option.value=String(n);option.textContent=n+" برج";select.appendChild(option);}
-select.value="8";field.append(label,select);
-const remove=document.createElement("button");remove.type="button";remove.className="remove-device";remove.textContent="×";remove.setAttribute("aria-label","حذف الجهاز رقم "+counter);
-remove.addEventListener("click",()=>{row.remove();renumber();updateEmpty();clearResults();message.textContent="";});
-row.append(info,field,remove);list.appendChild(row);updateEmpty();clearResults();message.textContent="";
-}
-function calculate(){
-message.textContent="";const rows=[...list.querySelectorAll(".device-row")];
-if(rows.length===0){message.textContent="أضف جهازًا واحدًا على الأقل قبل الحساب.";return;}
-let base=0,towersTotal=0;const breakdown=[];
-for(let i=0;i<rows.length;i++){
-const towers=Number(rows[i].querySelector("select").value);
-if(!Number.isInteger(towers)||towers<1||towers>MAX_TOWERS){message.textContent="اختر عدد أبراج صحيحًا لكل جهاز.";return;}
-base+=towers*LITERS_PER_TOWER;towersTotal+=towers;
-breakdown.push("الجهاز "+(i+1)+": "+towers+" برج = "+format(towers*LITERS_PER_TOWER)+" لتر/ث");
-}
-const count=rows.length,loss=count*LOSS_PER_DEVICE,total=base+loss;
-const values={baseLs:base,baseM3:base*3.6,baseGpm:base*LS_TO_GPM,totalLs:total,totalM3:total*3.6,totalGpm:total*LS_TO_GPM};
-Object.entries(values).forEach(([id,value])=>document.getElementById(id).textContent=format(value));
-const lines=["إجمالي الأجهزة: "+count+" جهاز","إجمالي الأبراج: "+towersTotal+" برج",...breakdown,"الفاقد المضاف: "+format(loss)+" لتر/ث ("+count+" × 5)","التصرف شامل الفاقد: "+format(total)+" لتر/ث"];
-const name=document.getElementById("username").value.trim();if(name)lines.unshift("اسم المشغّل: "+name);
-const details=document.getElementById("details");details.replaceChildren();
-lines.forEach((line,index)=>{if(index)details.appendChild(document.createElement("br"));details.appendChild(document.createTextNode(line));});
-}
-document.getElementById("addDeviceButton").addEventListener("click",addDevice);
-document.getElementById("calculateButton").addEventListener("click",calculate);
-document.getElementById("resetButton").addEventListener("click",()=>{
-list.replaceChildren();counter=0;document.getElementById("username").value="";
-updateEmpty();clearResults();message.textContent="";
-});
-updateEmpty();
+  "use strict";
+  const LITERS_PER_TOWER = 10;
+  const LOSS_PER_DEVICE = 5;
+  const MAX_TOWERS = 24;
+  const LITERS_PER_SECOND_TO_US_GPM = 15.850323141;
+  const MAX_DEVICE_COUNT = 10000;
+  const deviceList = document.getElementById("deviceList");
+  const message = document.getElementById("message");
+  const numberFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+  let deviceCounter = 0;
+  let audioContext = null;
+  let calculationHasRun = false;
+
+  function getAudioContext() {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!audioContext) audioContext = new AudioCtx();
+    if (audioContext.state === "suspended") audioContext.resume();
+    return audioContext;
+  }
+
+  function playTick() {
+    try {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const oscillator = ctx.createOscillator();
+      const gain = ctx.createGain();
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(1050, ctx.currentTime);
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.04, ctx.currentTime + 0.003);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.025);
+      oscillator.connect(gain);
+      gain.connect(ctx.destination);
+      oscillator.start();
+      oscillator.stop(ctx.currentTime + 0.028);
+    } catch (_) {}
+  }
+
+  function playTrashDeleteSound() {
+    try {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const start = ctx.currentTime;
+      // Realistic paper crumple: several irregular broadband crackles with a soft low rustle.
+      const duration = 0.52;
+      const buffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * duration), ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i += 1) {
+        const t = i / ctx.sampleRate;
+        const swell = Math.sin(Math.PI * Math.min(1, t / duration));
+        const irregular = 0.28 + 0.72 * Math.pow(Math.random(), 1.7);
+        data[i] = (Math.random() * 2 - 1) * swell * irregular;
+      }
+
+      const source = ctx.createBufferSource();
+      const highPass = ctx.createBiquadFilter();
+      const lowPass = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+      source.buffer = buffer;
+      highPass.type = "highpass";
+      highPass.frequency.value = 620;
+      lowPass.type = "lowpass";
+      lowPass.frequency.value = 5200;
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.linearRampToValueAtTime(0.13, start + 0.045);
+      gain.gain.setValueAtTime(0.075, start + 0.19);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      source.connect(highPass);
+      highPass.connect(lowPass);
+      lowPass.connect(gain);
+      gain.connect(ctx.destination);
+      source.start(start);
+
+      // Tiny uneven folds add the crisp crackle of paper being squeezed by hand.
+      [0.055, 0.12, 0.205, 0.29, 0.37].forEach((delay, index) => {
+        const click = ctx.createBufferSource();
+        const clickBuffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.035), ctx.sampleRate);
+        const samples = clickBuffer.getChannelData(0);
+        for (let i = 0; i < samples.length; i += 1) {
+          const fade = Math.pow(1 - i / samples.length, 3);
+          samples[i] = (Math.random() * 2 - 1) * fade;
+        }
+        click.buffer = clickBuffer;
+        const filter = ctx.createBiquadFilter();
+        const clickGain = ctx.createGain();
+        filter.type = "highpass";
+        filter.frequency.value = 1100 + index * 180;
+        clickGain.gain.setValueAtTime(0.0001, start + delay);
+        clickGain.gain.exponentialRampToValueAtTime(0.045, start + delay + 0.003);
+        clickGain.gain.exponentialRampToValueAtTime(0.0001, start + delay + 0.035);
+        click.connect(filter);
+        filter.connect(clickGain);
+        clickGain.connect(ctx.destination);
+        click.start(start + delay);
+      });
+    } catch (_) {}
+  }
+  function playCalculationChime() {
+    try {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      [[660, 0], [880, 0.105], [1320, 0.21]].forEach(([frequency, delay]) => {
+        const oscillator = ctx.createOscillator();
+        const gain = ctx.createGain();
+        oscillator.type = "sine";
+        oscillator.frequency.setValueAtTime(frequency, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(0.0001, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.055, ctx.currentTime + delay + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + delay + 0.24);
+        oscillator.connect(gain);
+        gain.connect(ctx.destination);
+        oscillator.start(ctx.currentTime + delay);
+        oscillator.stop(ctx.currentTime + delay + 0.25);
+      });
+    } catch (_) {}
+  }
+
+  function playAddDeviceSound() {
+    try {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      // A soft mechanical pop followed by a short, bright rising pair.
+      const pop = ctx.createOscillator();
+      const popGain = ctx.createGain();
+      pop.type = "triangle";
+      pop.frequency.setValueAtTime(240, ctx.currentTime);
+      pop.frequency.exponentialRampToValueAtTime(125, ctx.currentTime + 0.075);
+      popGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+      popGain.gain.exponentialRampToValueAtTime(0.085, ctx.currentTime + 0.008);
+      popGain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.09);
+      pop.connect(popGain);
+      popGain.connect(ctx.destination);
+      pop.start();
+      pop.stop(ctx.currentTime + 0.095);
+      [[740, 0.055], [990, 0.13]].forEach(([frequency, delay]) => {
+        const tone = ctx.createOscillator();
+        const gain = ctx.createGain();
+        tone.type = "sine";
+        tone.frequency.setValueAtTime(frequency, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(0.0001, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.035, ctx.currentTime + delay + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + delay + 0.095);
+        tone.connect(gain);
+        gain.connect(ctx.destination);
+        tone.start(ctx.currentTime + delay);
+        tone.stop(ctx.currentTime + delay + 0.10);
+      });
+    } catch (_) {}
+  }
+
+  function playPickerMotion(opening) {
+    try {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const start = ctx.currentTime;
+      const oscillator = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(opening ? 520 : 760, start);
+      oscillator.frequency.exponentialRampToValueAtTime(opening ? 920 : 310, start + 0.19);
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(1800, start);
+      filter.frequency.exponentialRampToValueAtTime(650, start + 0.2);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(opening ? 0.027 : 0.022, start + 0.035);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.21);
+      oscillator.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      oscillator.start(start);
+      oscillator.stop(start + 0.22);
+    } catch (_) {}
+  }
+
+  function playResetSound() {
+    try {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      // A gentle descending rewind sweep, followed by a soft landing tone.
+      const oscillator = ctx.createOscillator();
+      const gain = ctx.createGain();
+      oscillator.type = "sawtooth";
+      oscillator.frequency.setValueAtTime(620, ctx.currentTime);
+      oscillator.frequency.exponentialRampToValueAtTime(180, ctx.currentTime + 0.24);
+      const filter = ctx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(1500, ctx.currentTime);
+      filter.frequency.exponentialRampToValueAtTime(420, ctx.currentTime + 0.25);
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.045, ctx.currentTime + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.28);
+      oscillator.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      oscillator.start();
+      oscillator.stop(ctx.currentTime + 0.29);
+      const endTone = ctx.createOscillator();
+      const endGain = ctx.createGain();
+      endTone.type = "sine";
+      endTone.frequency.setValueAtTime(440, ctx.currentTime + 0.25);
+      endGain.gain.setValueAtTime(0.0001, ctx.currentTime + 0.25);
+      endGain.gain.exponentialRampToValueAtTime(0.025, ctx.currentTime + 0.27);
+      endGain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.40);
+      endTone.connect(endGain);
+      endGain.connect(ctx.destination);
+      endTone.start(ctx.currentTime + 0.25);
+      endTone.stop(ctx.currentTime + 0.41);
+    } catch (_) {}
+  }
+
+  const pickerPopup = document.createElement("div");
+  pickerPopup.className = "picker-popup";
+  pickerPopup.setAttribute("role", "dialog");
+  pickerPopup.setAttribute("aria-label", "اختيار القيمة");
+  pickerPopup.innerHTML = '<div class="picker-popup-glow"></div><div class="picker-popup-title"></div><input class="picker-number-input" type="number" inputmode="numeric" aria-label="اكتب الرقم المطلوب"><div class="picker-wheel-slot"></div><div class="picker-center-mark"></div>';
+  document.body.appendChild(pickerPopup);
+  const pickerSlot = pickerPopup.querySelector(".picker-wheel-slot");
+  const pickerTitle = pickerPopup.querySelector(".picker-popup-title");
+  const pickerNumberInput = pickerPopup.querySelector(".picker-number-input");
+  let activePicker = null;
+  let pickerCloseTimer = 0;
+
+  function positionPicker(trigger) {
+    const rect = trigger.getBoundingClientRect();
+    const popupWidth = Math.min(116, window.innerWidth - 16);
+    const popupHeight = 212;
+    const left = Math.max(12, Math.min(window.innerWidth - popupWidth - 12,
+      rect.left + rect.width / 2 - popupWidth / 2));
+    const above = rect.top >= popupHeight + 18;
+    const top = above ? rect.top - popupHeight - 9 :
+      Math.min(window.innerHeight - popupHeight - 12, rect.bottom + 9);
+    pickerPopup.style.left = left + "px";
+    pickerPopup.style.top = Math.max(12, top) + "px";
+    pickerPopup.style.width = popupWidth + "px";
+    pickerPopup.classList.toggle("opens-above", above);
+  }
+
+  function closePicker(save) {
+    if (!activePicker) return;
+    window.clearTimeout(pickerCloseTimer);
+    const { wheel, hiddenValue, trigger, originalParent, startValue, shouldRecalculate, previousHtmlOverflow, previousBodyOverflow } = activePicker;
+    // Keep the page stationary while the user scrolls the picker itself.
+    document.documentElement.style.overflow = previousHtmlOverflow;
+    document.body.style.overflow = previousBodyOverflow;
+    if (save) {
+      hiddenValue.value = String(wheel.dataset.value || startValue);
+      trigger.querySelector("strong").textContent = Number(hiddenValue.value).toLocaleString("en-US");
+      trigger.setAttribute("aria-label", trigger.dataset.baseLabel + "، القيمة الحالية " + hiddenValue.value);
+      if (shouldRecalculate) calculate();
+    } else {
+      hiddenValue.value = String(startValue);
+      wheel.scrollTop = (startValue - Number(wheel.dataset.min)) * 40;
+      wheel.dataset.value = String(startValue);
+      pickerNumberInput.value = String(startValue);
+    }
+    pickerPopup.classList.remove("is-open");
+    trigger.setAttribute("aria-expanded", "false");
+    const wheelToRestore = wheel;
+    window.setTimeout(() => {
+      if (!pickerPopup.classList.contains("is-open")) {
+        wheelToRestore.remove();
+        if (originalParent && originalParent.isConnected) originalParent.appendChild(wheelToRestore);
+      }
+    }, 180);
+    activePicker = null;
+  }
+
+  function openPicker(wheel, hiddenValue, trigger, title) {
+    if (activePicker) closePicker(true);
+    activePicker = {
+      wheel, hiddenValue, trigger, originalParent:wheel.parentElement,
+      startValue:Number(hiddenValue.value),
+      shouldRecalculate:calculationHasRun,
+      previousHtmlOverflow:document.documentElement.style.overflow,
+      previousBodyOverflow:document.body.style.overflow
+    };
+    // Lock background-page scrolling; the wheel remains independently scrollable.
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+    pickerTitle.textContent = "";
+    pickerSlot.replaceChildren(wheel);
+    pickerNumberInput.min = wheel.dataset.min;
+    pickerNumberInput.max = wheel.dataset.max;
+    pickerNumberInput.value = hiddenValue.value;
+    positionPicker(trigger);
+    wheel.scrollTop = (Number(hiddenValue.value) - Number(wheel.dataset.min)) * 40;
+    pickerPopup.classList.add("is-open");
+    trigger.setAttribute("aria-expanded", "true");
+    requestAnimationFrame(() => wheel.focus({ preventScroll:true }));
+  }
+
+  document.addEventListener("pointerdown", (event) => {
+    if (activePicker && !pickerPopup.contains(event.target) &&
+        !activePicker.trigger.contains(event.target)) closePicker(true);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && activePicker) closePicker(true);
+  });
+  window.addEventListener("resize", () => {
+    if (activePicker) positionPicker(activePicker.trigger);
+  });
+  window.addEventListener("scroll", () => {
+    if (activePicker) positionPicker(activePicker.trigger);
+  }, true);
+
+  function createNumberWheel(min, max, initialValue, label) {
+    const wheel = document.createElement("div");
+    wheel.className = "number-wheel";
+    wheel.tabIndex = 0;
+    wheel.setAttribute("role", "listbox");
+    wheel.setAttribute("aria-label", label);
+    wheel.dataset.min = String(min);
+    wheel.dataset.max = String(max);
+    wheel.dataset.value = String(initialValue);
+    const options = document.createElement("div");
+    options.className = "wheel-options";
+    options.style.height = ((max - min + 1) * 40 + 160) + "px";
+    options.style.padding = "0";
+    options.style.position = "relative";
+    wheel.appendChild(options);
+    const hiddenValue = document.createElement("input");
+    hiddenValue.type = "hidden";
+    hiddenValue.value = String(initialValue);
+    hiddenValue.className = "wheel-value";
+    let scrollFrame = 0;
+    const rowHeight = 40;
+
+    const visibleItems = [];
+    for (let slot = 0; slot < 9; slot += 1) {
+      const item = document.createElement("div");
+      item.className = "wheel-option";
+      item.setAttribute("role", "option");
+      item.style.position = "absolute";
+      item.style.left = "0";
+      item.style.right = "0";
+      options.appendChild(item);
+      visibleItems.push(item);
+    }
+    let lastPaintedIndex = -1;
+    let lastTickTime = 0;
+
+    function paintWheel(index) {
+      const selectedIndex = Math.max(0, Math.min(max - min, index));
+      if (selectedIndex === lastPaintedIndex) return;
+      lastPaintedIndex = selectedIndex;
+      for (let slot = 0; slot < visibleItems.length; slot += 1) {
+        const item = visibleItems[slot];
+        const valueIndex = selectedIndex + slot - 4;
+        const distance = slot - 4;
+        const inRange = valueIndex >= 0 && valueIndex <= max - min;
+        item.style.display = inRange ? "flex" : "none";
+        if (!inRange) continue;
+        item.classList.toggle("is-selected", distance === 0);
+        item.textContent = (min + valueIndex).toLocaleString("en-US");
+        item.dataset.value = String(min + valueIndex);
+        item.setAttribute("aria-selected", distance === 0 ? "true" : "false");
+        item.style.top = (80 + valueIndex * rowHeight) + "px";
+        item.style.transform = "perspective(420px) rotateX(" +
+          Math.max(-58, Math.min(58, distance * 13)) + "deg) scale(" +
+          Math.max(.72, 1 - Math.abs(distance) * .085) + ")";
+        item.style.opacity = String(Math.max(.22, 1 - Math.abs(distance) * .2));
+      }
+      wheel.dataset.value = String(min + selectedIndex);
+      if (activePicker && activePicker.wheel === wheel && pickerNumberInput !== document.activeElement) {
+        pickerNumberInput.value = String(min + selectedIndex);
+      }
+    }
+
+    function selectCentered() {
+      if (scrollFrame) cancelAnimationFrame(scrollFrame);
+      scrollFrame = requestAnimationFrame(() => {
+        scrollFrame = 0;
+        const index = Math.max(0, Math.min(max - min, Math.round(wheel.scrollTop / rowHeight)));
+        if (index !== lastPaintedIndex) {
+          paintWheel(index);
+          const now = performance.now();
+          if (lastPaintedIndex >= 0 && now - lastTickTime > 42) {
+            playTick();
+            lastTickTime = now;
+          }
+        }
+        // Keep the compact wheel open until the user taps a number.
+      });
+    }
+
+    wheel.addEventListener("scroll", selectCentered, { passive:true });
+    // Reduce mouse-wheel movement to a controlled, medium pace.
+    wheel.addEventListener("wheel", (event) => {
+      event.preventDefault();
+      wheel.scrollTop += event.deltaY * 0.55;
+    }, { passive:false });
+    options.addEventListener("click", (event) => {
+      const item = event.target.closest(".wheel-option");
+      if (!item) return;
+      const value = Number(item.dataset.value);
+      wheel.scrollTop = (value - min) * rowHeight;
+      paintWheel(value - min);
+      playTick();
+      closePicker(true);
+    });
+    pickerNumberInput.addEventListener("input", () => {
+      if (!activePicker || activePicker.wheel !== wheel || pickerNumberInput.value === "") return;
+      const typed = Number(pickerNumberInput.value);
+      if (!Number.isInteger(typed)) return;
+      const bounded = Math.max(min, Math.min(max, typed));
+      // Cancel any remaining touch/momentum scrolling before positioning the typed value.
+      if (scrollFrame) {
+        cancelAnimationFrame(scrollFrame);
+        scrollFrame = 0;
+      }
+      wheel.style.overflowY = "hidden";
+      wheel.style.scrollSnapType = "none";
+      wheel.scrollTop = (bounded - min) * rowHeight;
+      wheel.dataset.value = String(bounded);
+      paintWheel(bounded - min);
+      requestAnimationFrame(() => {
+        wheel.style.overflowY = "auto";
+        wheel.style.scrollSnapType = "y mandatory";
+      });
+    });
+    pickerNumberInput.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" || !activePicker || activePicker.wheel !== wheel) return;
+      event.preventDefault();
+      const typed = Number(pickerNumberInput.value);
+      if (Number.isInteger(typed)) {
+        const bounded = Math.max(min, Math.min(max, typed));
+        wheel.scrollTop = (bounded - min) * rowHeight;
+        paintWheel(bounded - min);
+      }
+      closePicker(true);
+    });
+    wheel.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+      event.preventDefault();
+      const next = Math.max(min, Math.min(max,
+        Number(wheel.dataset.value) + (event.key === "ArrowDown" ? 1 : -1)));
+      wheel.scrollTo({ top:(next - min) * rowHeight, behavior:"smooth" });
+    });
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "number-choice";
+    trigger.innerHTML = '<strong>' + Number(initialValue).toLocaleString("en-US") + '</strong><small>اضغط للاختيار</small>';
+    trigger.dataset.baseLabel = label;
+    trigger.setAttribute("aria-label", label + "، القيمة الحالية " + initialValue);
+    trigger.setAttribute("aria-haspopup", "dialog");
+    trigger.setAttribute("aria-expanded", "false");
+    trigger.addEventListener("click", () => {
+      if (activePicker && activePicker.trigger === trigger) closePicker(true);
+      else openPicker(wheel, hiddenValue, trigger, label);
+    });
+    const container = document.createElement("div");
+    container.className = "wheel-control";
+    const wheelHost = document.createElement("div");
+    wheelHost.className = "wheel-host";
+    wheelHost.appendChild(wheel);
+    container.append(hiddenValue, trigger, wheelHost);
+    paintWheel(initialValue - min);
+    return { wheel, hiddenValue, trigger, container };
+  }
+
+  function format(value) {
+    return numberFormat.format(Number(value.toFixed(2)));
+  }
+
+  function updateEmptyState() {
+    const empty = document.getElementById("emptyState");
+    if (deviceList.querySelectorAll(".device-row").length === 0) {
+      if (!empty) {
+        const node = document.createElement("div");
+        node.className = "empty-state";
+        node.id = "emptyState";
+        node.innerHTML = "لم تتم إضافة أجهزة بعد.<br>اضغط «＋ إضافة جهاز» لبدء إدخال الأجهزة.";
+        deviceList.appendChild(node);
+      }
+    } else if (empty) {
+      empty.remove();
+    }
+  }
+
+  function addDevice() {
+    deviceCounter += 1;
+    const row = document.createElement("div");
+    row.className = "device-row";
+    row.dataset.groupId = String(deviceCounter);
+
+    const quantityField = document.createElement("div");
+    quantityField.className = "device-field";
+    const quantityLabel = document.createElement("label");
+    quantityLabel.textContent = "عدد الأجهزة";
+    const quantityPicker = createNumberWheel(1, MAX_DEVICE_COUNT, 1,
+      "عدد الأجهزة في المجموعة " + deviceCounter);
+    quantityPicker.hiddenValue.className = "device-quantity";
+    quantityField.append(quantityLabel, quantityPicker.container);
+
+    const towersField = document.createElement("div");
+    towersField.className = "device-field";
+    const towersLabel = document.createElement("label");
+    towersLabel.textContent = "عدد الأبراج لكل جهاز";
+    const towersPicker = createNumberWheel(1, MAX_TOWERS, 8,
+      "عدد الأبراج لكل جهاز في المجموعة " + deviceCounter);
+    towersPicker.hiddenValue.className = "tower-select";
+    towersField.append(towersLabel, towersPicker.container);
+
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "remove-device";
+    remove.innerHTML = "&#128465;";
+    remove.title = "حذف المجموعة";
+    remove.setAttribute("aria-label", "حذف المجموعة رقم " + deviceCounter);
+    remove.addEventListener("click", () => {
+      playTrashDeleteSound();
+      row.remove();
+      renumberDevices();
+      updateEmptyState();
+      clearResults();
+      message.textContent = "";
+    });
+
+    row.append(quantityField, towersField, remove);
+    deviceList.appendChild(row);
+    updateEmptyState();
+    clearResults();
+    message.textContent = "";
+  }
+
+  function renumberDevices() {
+    deviceList.querySelectorAll(".device-row").forEach((row, index) => {
+      const number = index + 1;
+      row.querySelector(".device-quantity").setAttribute("aria-label", "عدد الأجهزة في المجموعة " + number);
+      row.querySelector(".tower-select").setAttribute("aria-label", "عدد الأبراج لكل جهاز في المجموعة " + number);
+      row.querySelector(".remove-device").setAttribute("aria-label", "حذف المجموعة رقم " + number);
+    });
+  }
+
+  function clearResults() {
+    calculationHasRun = false;
+    ["baseLs", "baseM3", "baseGpm", "totalLs", "totalM3", "totalGpm"].forEach((id) => {
+      document.getElementById(id).textContent = "—";
+    });
+  }
+
+  function calculate() {
+    message.textContent = "";
+    const rows = [...deviceList.querySelectorAll(".device-row")];
+    if (rows.length === 0) {
+      message.textContent = "أضف جهازًا واحدًا على الأقل قبل الحساب.";
+      return;
+    }
+
+    let baseFlow = 0;
+    let totalTowers = 0;
+    let deviceCount = 0;
+    const breakdown = [];
+    for (const [index, row] of rows.entries()) {
+      const quantity = Number(row.querySelector(".device-quantity").value);
+      const towers = Number(row.querySelector(".tower-select").value);
+      if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_DEVICE_COUNT) {
+        message.textContent = "أدخل عدد أجهزة صحيحًا من 1 إلى " + MAX_DEVICE_COUNT + " في كل مجموعة.";
+        return;
+      }
+      if (!Number.isInteger(towers) || towers < 1 || towers > MAX_TOWERS) {
+        message.textContent = "تأكد من اختيار عدد أبراج صحيح لكل جهاز.";
+        return;
+      }
+      const groupTowers = quantity * towers;
+      const groupFlow = groupTowers * LITERS_PER_TOWER;
+      baseFlow += groupFlow;
+      totalTowers += groupTowers;
+      deviceCount += quantity;
+      const groupLoss = quantity * LOSS_PER_DEVICE;
+      breakdown.push("المجموعة " + (index + 1) + ": " + quantity + " جهاز × " + towers + " برج = " + format(groupFlow) + " لتر/ث بدون فاقد، والفاقد " + format(groupLoss) + " لتر/ث");
+    }
+    const addedLoss = deviceCount * LOSS_PER_DEVICE;
+    const totalFlow = baseFlow + addedLoss;
+    if (!Number.isFinite(totalFlow) || !Number.isSafeInteger(baseFlow) || !Number.isSafeInteger(totalFlow)) {
+      message.textContent = "الأرقام المدخلة أكبر من نطاق الحساب الآمن. قلّل عدد الأجهزة أو الأبراج.";
+      clearResults();
+      return;
+    }
+    const values = {
+      baseLs: baseFlow,
+      baseM3: baseFlow * 3.6,
+      baseGpm: baseFlow * LITERS_PER_SECOND_TO_US_GPM,
+      totalLs: totalFlow,
+      totalM3: totalFlow * 3.6,
+      totalGpm: totalFlow * LITERS_PER_SECOND_TO_US_GPM
+    };
+    Object.entries(values).forEach(([id, value]) => {
+      document.getElementById(id).textContent = format(value);
+    });
+
+    calculationHasRun = true;
+    playCalculationChime();
+  }
+
+  document.getElementById("addDeviceButton").addEventListener("click", () => {
+    addDevice();
+    playAddDeviceSound();
+  });
+  document.getElementById("calculateButton").addEventListener("click", calculate);
+  document.getElementById("resetButton").addEventListener("click", () => {
+    playResetSound();
+    deviceList.replaceChildren();
+    deviceCounter = 0;
+    updateEmptyState();
+    clearResults();
+    message.textContent = "";
+  });
+  updateEmptyState();
+  addDevice();
 })();
-async function initializeBannerAds(){
-if(!Capacitor.isNativePlatform())return;
-document.body.classList.add("native-app");
-try{
-let consent=await AdMob.requestConsentInfo();
-if(consent.isConsentFormAvailable&&consent.status===AdmobConsentStatus.REQUIRED)consent=await AdMob.showConsentForm();
-if(!consent.canRequestAds)return;
-await AdMob.initialize();
-await AdMob.showBanner({adId:"ca-app-pub-3940256099942544/6300978111",adSize:BannerAdSize.ADAPTIVE_BANNER,position:BannerAdPosition.BOTTOM_CENTER,margin:0});
-}catch(error){console.warn("AdMob banner is not available:",error);}
-}
-window.addEventListener("load",initializeBannerAds);
 </script>
 </body>
 </html>
