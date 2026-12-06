@@ -742,19 +742,11 @@
   }
 
   function createNumberWheel(min, max, initialValue, label) {
-    const select = document.createElement("select");
+    const select = document.createElement("input");
+    select.type = "hidden";
     select.className = "wheel-value";
     select.setAttribute("aria-label", label);
-    select.tabIndex = -1;
-    select.setAttribute("aria-hidden", "true");
-    select.style.display = "none";
-    for (let value = min; value <= max; value += 1) {
-      const option = document.createElement("option");
-      option.value = String(value);
-      option.textContent = value.toLocaleString("en-US");
-      if (value === initialValue) option.selected = true;
-      select.appendChild(option);
-    }
+    select.value = String(initialValue);
 
     const wrap = document.createElement("div");
     wrap.className = "number-picker-wrap";
