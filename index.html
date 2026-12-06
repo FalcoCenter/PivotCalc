@@ -888,28 +888,40 @@
     let scrollFrame = 0;
     const rowHeight = 40;
 
+    const visibleItems = [];
+    for (let slot = 0; slot < 9; slot += 1) {
+      const item = document.createElement("div");
+      item.className = "wheel-option";
+      item.setAttribute("role", "option");
+      item.style.position = "absolute";
+      item.style.left = "0";
+      item.style.right = "0";
+      options.appendChild(item);
+      visibleItems.push(item);
+    }
+    let lastPaintedIndex = -1;
+    let lastTickTime = 0;
+
     function paintWheel(index) {
       const selectedIndex = Math.max(0, Math.min(max - min, index));
-      options.replaceChildren();
-      const first = Math.max(0, selectedIndex - 4);
-      const last = Math.min(max - min, selectedIndex + 4);
-      for (let i = first; i <= last; i += 1) {
-        const item = document.createElement("div");
-        const distance = i - selectedIndex;
-        item.className = "wheel-option" + (distance === 0 ? " is-selected" : "");
-        item.textContent = (min + i).toLocaleString("en-US");
-        item.dataset.value = String(min + i);
-        item.setAttribute("role", "option");
+      if (selectedIndex === lastPaintedIndex) return;
+      lastPaintedIndex = selectedIndex;
+      for (let slot = 0; slot < visibleItems.length; slot += 1) {
+        const item = visibleItems[slot];
+        const valueIndex = selectedIndex + slot - 4;
+        const distance = slot - 4;
+        const inRange = valueIndex >= 0 && valueIndex <= max - min;
+        item.style.display = inRange ? "flex" : "none";
+        if (!inRange) continue;
+        item.classList.toggle("is-selected", distance === 0);
+        item.textContent = (min + valueIndex).toLocaleString("en-US");
+        item.dataset.value = String(min + valueIndex);
         item.setAttribute("aria-selected", distance === 0 ? "true" : "false");
-        item.style.position = "absolute";
-        item.style.top = (80 + i * rowHeight) + "px";
-        item.style.left = "0";
-        item.style.right = "0";
+        item.style.top = (80 + valueIndex * rowHeight) + "px";
         item.style.transform = "perspective(420px) rotateX(" +
           Math.max(-58, Math.min(58, distance * 13)) + "deg) scale(" +
           Math.max(.72, 1 - Math.abs(distance) * .085) + ")";
         item.style.opacity = String(Math.max(.22, 1 - Math.abs(distance) * .2));
-        options.appendChild(item);
       }
       wheel.dataset.value = String(min + selectedIndex);
     }
@@ -919,7 +931,14 @@
       scrollFrame = requestAnimationFrame(() => {
         scrollFrame = 0;
         const index = Math.max(0, Math.min(max - min, Math.round(wheel.scrollTop / rowHeight)));
-        paintWheel(index);
+        if (index !== lastPaintedIndex) {
+          paintWheel(index);
+          const now = performance.now();
+          if (lastPaintedIndex >= 0 && now - lastTickTime > 42) {
+            playTick();
+            lastTickTime = now;
+          }
+        }
         // Keep the compact wheel open until the user taps a number.
       });
     }
