@@ -989,8 +989,20 @@
       const typed = Number(pickerNumberInput.value);
       if (!Number.isInteger(typed)) return;
       const bounded = Math.max(min, Math.min(max, typed));
+      // Cancel any remaining touch/momentum scrolling before positioning the typed value.
+      if (scrollFrame) {
+        cancelAnimationFrame(scrollFrame);
+        scrollFrame = 0;
+      }
+      wheel.style.overflowY = "hidden";
+      wheel.style.scrollSnapType = "none";
       wheel.scrollTop = (bounded - min) * rowHeight;
+      wheel.dataset.value = String(bounded);
       paintWheel(bounded - min);
+      requestAnimationFrame(() => {
+        wheel.style.overflowY = "auto";
+        wheel.style.scrollSnapType = "y mandatory";
+      });
     });
     pickerNumberInput.addEventListener("keydown", (event) => {
       if (event.key !== "Enter" || !activePicker || activePicker.wheel !== wheel) return;
