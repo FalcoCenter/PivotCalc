@@ -382,7 +382,7 @@
     }
     .number-choice small { color:#9ebbb3; font-size:10px; font-weight:normal; }
     .picker-popup {
-      position:fixed; z-index:1200; height:168px; padding:4px;
+      position:fixed; z-index:1200; height:212px; padding:7px;
       overflow:hidden; border:1px solid rgba(190,235,232,.38); border-radius:22px;
       background:linear-gradient(145deg,rgba(172,224,221,.25),rgba(18,54,63,.78) 48%,rgba(20,35,39,.82));
       -webkit-backdrop-filter:blur(24px) saturate(165%);
@@ -402,6 +402,13 @@
     }
     .picker-popup-title { display:none; }
     .picker-popup-glow { display:none; }
+    .picker-number-input {
+      display:block; position:relative; z-index:2; width:100%; height:34px; margin:0 0 6px;
+      padding:4px 8px; border:1px solid rgba(245,216,151,.55); border-radius:9px;
+      background:rgba(5,25,33,.78); color:#ffe3a0; text-align:center;
+      font:700 17px Tahoma,Arial,sans-serif; outline:none; direction:ltr;
+    }
+    .picker-number-input:focus { border-color:#f2d28c; box-shadow:0 0 0 2px rgba(233,189,97,.18); }
     .picker-wheel-slot { position:relative; z-index:1; }
     .picker-center-mark {
       position:absolute; z-index:0; top:50%; left:7px; right:7px; height:40px;
@@ -429,7 +436,7 @@
       text-shadow:0 0 14px rgba(233,189,97,.55),0 2px 4px #000;
     }
     @media(max-width:620px) {
-      .picker-popup { height:238px; padding:11px 12px; }
+      .picker-popup { height:212px; padding:7px; }
       .number-wheel { height:196px; }
       .picker-popup-title { margin-bottom:6px; }
     }
@@ -791,17 +798,18 @@
   pickerPopup.className = "picker-popup";
   pickerPopup.setAttribute("role", "dialog");
   pickerPopup.setAttribute("aria-label", "اختيار القيمة");
-  pickerPopup.innerHTML = '<div class="picker-popup-glow"></div><div class="picker-popup-title"></div><div class="picker-wheel-slot"></div><div class="picker-center-mark"></div>';
+  pickerPopup.innerHTML = '<div class="picker-popup-glow"></div><div class="picker-popup-title"></div><input class="picker-number-input" type="number" inputmode="numeric" aria-label="اكتب الرقم المطلوب"><div class="picker-wheel-slot"></div><div class="picker-center-mark"></div>';
   document.body.appendChild(pickerPopup);
   const pickerSlot = pickerPopup.querySelector(".picker-wheel-slot");
   const pickerTitle = pickerPopup.querySelector(".picker-popup-title");
+  const pickerNumberInput = pickerPopup.querySelector(".picker-number-input");
   let activePicker = null;
   let pickerCloseTimer = 0;
 
   function positionPicker(trigger) {
     const rect = trigger.getBoundingClientRect();
     const popupWidth = Math.min(116, window.innerWidth - 16);
-    const popupHeight = 168;
+    const popupHeight = 212;
     const left = Math.max(12, Math.min(window.innerWidth - popupWidth - 12,
       rect.left + rect.width / 2 - popupWidth / 2));
     const above = rect.top >= popupHeight + 18;
@@ -829,6 +837,7 @@
       hiddenValue.value = String(startValue);
       wheel.scrollTop = (startValue - Number(wheel.dataset.min)) * 40;
       wheel.dataset.value = String(startValue);
+      pickerNumberInput.value = String(startValue);
     }
     pickerPopup.classList.remove("is-open");
     trigger.setAttribute("aria-expanded", "false");
@@ -856,6 +865,9 @@
     document.body.style.overflow = "hidden";
     pickerTitle.textContent = "";
     pickerSlot.replaceChildren(wheel);
+    pickerNumberInput.min = wheel.dataset.min;
+    pickerNumberInput.max = wheel.dataset.max;
+    pickerNumberInput.value = hiddenValue.value;
     positionPicker(trigger);
     wheel.scrollTop = (Number(hiddenValue.value) - Number(wheel.dataset.min)) * 40;
     pickerPopup.classList.add("is-open");
@@ -935,6 +947,9 @@
         item.style.opacity = String(Math.max(.22, 1 - Math.abs(distance) * .2));
       }
       wheel.dataset.value = String(min + selectedIndex);
+      if (activePicker && activePicker.wheel === wheel && pickerNumberInput !== document.activeElement) {
+        pickerNumberInput.value = String(min + selectedIndex);
+      }
     }
 
     function selectCentered() {
@@ -955,6 +970,11 @@
     }
 
     wheel.addEventListener("scroll", selectCentered, { passive:true });
+    // Reduce mouse-wheel movement to a controlled, medium pace.
+    wheel.addEventListener("wheel", (event) => {
+      event.preventDefault();
+      wheel.scrollTop += event.deltaY * 0.55;
+    }, { passive:false });
     options.addEventListener("click", (event) => {
       const item = event.target.closest(".wheel-option");
       if (!item) return;
@@ -962,6 +982,25 @@
       wheel.scrollTop = (value - min) * rowHeight;
       paintWheel(value - min);
       playTick();
+      closePicker(true);
+    });
+    pickerNumberInput.addEventListener("input", () => {
+      if (!activePicker || activePicker.wheel !== wheel || pickerNumberInput.value === "") return;
+      const typed = Number(pickerNumberInput.value);
+      if (!Number.isInteger(typed)) return;
+      const bounded = Math.max(min, Math.min(max, typed));
+      wheel.scrollTop = (bounded - min) * rowHeight;
+      paintWheel(bounded - min);
+    });
+    pickerNumberInput.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" || !activePicker || activePicker.wheel !== wheel) return;
+      event.preventDefault();
+      const typed = Number(pickerNumberInput.value);
+      if (Number.isInteger(typed)) {
+        const bounded = Math.max(min, Math.min(max, typed));
+        wheel.scrollTop = (bounded - min) * rowHeight;
+        paintWheel(bounded - min);
+      }
       closePicker(true);
     });
     wheel.addEventListener("keydown", (event) => {
