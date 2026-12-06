@@ -367,6 +367,29 @@
       .device-field label { font-size:11px; }
       .device-field input,.device-field select { padding:11px 7px; font-size:13px; }
     }
+
+    /* Premium 3D wheel picker */
+    .number-picker-wrap { position:relative; width:100%; z-index:1; }
+    .number-choice { min-height:49px; justify-content:space-between; padding:9px 12px; border-color:#5a8790; background:linear-gradient(145deg,#0b2630,#174449 58%,#102d30); box-shadow:inset 0 1px #ffffff20,0 4px 0 #061a20,0 8px 14px #0003; }
+    .number-choice-value { min-width:0; flex:1; text-align:center; font-size:21px; color:#f5d78f; font-variant-numeric:tabular-nums; text-shadow:0 0 14px #e9bd6140; }
+    .number-choice small { white-space:nowrap; padding-right:8px; border-right:1px solid #ffffff22; }
+    .inline-picker { width:min(100%,310px); padding:14px; border-color:#79b5bd80; background:linear-gradient(150deg,rgba(35,79,89,.98),rgba(7,29,40,.98) 58%,rgba(69,57,35,.97)); box-shadow:0 22px 48px #0009,inset 0 1px #ffffff35,0 0 0 1px #ffffff08; }
+    .inline-picker .number-wheel { height:200px; border-radius:15px; overflow-y:auto; perspective:650px; background:linear-gradient(180deg,#061820 0%,#12343c 48%,#061820 100%); box-shadow:inset 0 12px 18px #0005,inset 0 -12px 18px #0005,0 5px 0 #06171d; }
+    .wheel-options { padding:80px 0; transform-style:preserve-3d; }
+    .wheel-option { height:40px; transform-origin:center center; backface-visibility:hidden; color:#a9c3bd; font-size:17px; text-shadow:0 2px 5px #0008; }
+    .wheel-option.is-selected { position:relative; z-index:2; color:#ffe3a0; font-size:25px; text-shadow:0 0 14px #e9bd6188,0 2px 4px #000; background:linear-gradient(90deg,transparent,#e9bd6133 18%,#e9bd6133 82%,transparent); border-top:1px solid #f0cf83aa; border-bottom:1px solid #f0cf83aa; box-shadow:inset 0 1px #fff3,inset 0 -1px #0004; }
+    .picker-title { font-size:14px; letter-spacing:.1px; }
+    .picker-subtitle { font-size:11px; }
+    .picker-actions button { min-height:40px; font-size:13px; box-shadow:0 4px 10px #0003,inset 0 1px #ffffff30; }
+    .picker-confirm { background:linear-gradient(135deg,#8be0a0,#36a56b); }
+    .picker-cancel { background:linear-gradient(145deg,#304d4b,#1d3537); }
+    @media(max-width:620px) {
+      .inline-picker { width:min(86vw,310px); right:0; }
+      .device-row .number-picker-wrap { min-width:0; }
+      .number-choice { padding:8px 7px; }
+      .number-choice-value { font-size:19px; }
+      .number-choice small { font-size:9px; padding-right:5px; }
+    }
   </style>
 </head>
 <body>
@@ -719,28 +742,180 @@
   }
 
   function createNumberWheel(min, max, initialValue, label) {
-    // Native scrollable select list: tap to open, then scroll to the desired value.
     const select = document.createElement("select");
-    select.className = "number-stepper wheel-value";
+    select.className = "wheel-value";
     select.setAttribute("aria-label", label);
-    select.autocomplete = "off";
-    const fragment = document.createDocumentFragment();
+    select.tabIndex = -1;
+    select.setAttribute("aria-hidden", "true");
+    select.style.display = "none";
     for (let value = min; value <= max; value += 1) {
       const option = document.createElement("option");
       option.value = String(value);
       option.textContent = value.toLocaleString("en-US");
       if (value === initialValue) option.selected = true;
-      fragment.appendChild(option);
+      select.appendChild(option);
     }
-    select.appendChild(fragment);
-    select.addEventListener("change", () => {
+
+    const wrap = document.createElement("div");
+    wrap.className = "number-picker-wrap";
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "number-choice";
+    trigger.setAttribute("aria-label", label);
+    trigger.setAttribute("aria-haspopup", "dialog");
+    trigger.setAttribute("aria-expanded", "false");
+
+    const valueText = document.createElement("span");
+    valueText.className = "number-choice-value";
+    const hint = document.createElement("small");
+    hint.textContent = "اضغط للاختيار";
+    trigger.append(valueText, hint);
+
+    const picker = document.createElement("div");
+    picker.className = "inline-picker";
+    picker.setAttribute("role", "dialog");
+    picker.setAttribute("aria-label", label);
+    const title = document.createElement("h3");
+    title.className = "picker-title";
+    title.textContent = label;
+    const subtitle = document.createElement("p");
+    subtitle.className = "picker-subtitle";
+    subtitle.textContent = "اسحب العجلة وحدد الرقم في المنتصف";
+    const wheel = document.createElement("div");
+    wheel.className = "number-wheel";
+    wheel.tabIndex = 0;
+    wheel.setAttribute("role", "listbox");
+    wheel.setAttribute("aria-label", label);
+    const options = document.createElement("div");
+    options.className = "wheel-options";
+    const optionNodes = [];
+    for (let value = min; value <= max; value += 1) {
+      const item = document.createElement("div");
+      item.className = "wheel-option";
+      item.textContent = value.toLocaleString("en-US");
+      item.dataset.value = String(value);
+      item.setAttribute("role", "option");
+      item.setAttribute("aria-selected", "false");
+      options.appendChild(item);
+      optionNodes.push(item);
+    }
+    wheel.appendChild(options);
+
+    const actions = document.createElement("div");
+    actions.className = "picker-actions";
+    const cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.className = "picker-cancel";
+    cancel.textContent = "إلغاء";
+    const confirm = document.createElement("button");
+    confirm.type = "button";
+    confirm.className = "picker-confirm";
+    confirm.textContent = "تم";
+    actions.append(cancel, confirm);
+    picker.append(title, subtitle, wheel, actions);
+    wrap.append(select, trigger, picker);
+
+    let draftValue = initialValue;
+    let scrollFrame = 0;
+    let settleTimer = 0;
+    const rowHeight = 40;
+
+    function paintWheel(index) {
+      const selectedIndex = Math.max(0, Math.min(max - min, index));
+      optionNodes.forEach((node, i) => {
+        const distance = i - selectedIndex;
+        node.classList.toggle("is-selected", distance === 0);
+        node.setAttribute("aria-selected", distance === 0 ? "true" : "false");
+        node.style.transform = "perspective(420px) rotateX(" + Math.max(-58, Math.min(58, distance * 13)) + "deg) scale(" + Math.max(.72, 1 - Math.abs(distance) * .085) + ")";
+        node.style.opacity = String(Math.max(.22, 1 - Math.abs(distance) * .2));
+      });
+      draftValue = min + selectedIndex;
+    }
+
+    function moveTo(value, smooth) {
+      const safeValue = Math.max(min, Math.min(max, Number(value) || min));
+      const index = safeValue - min;
+      wheel.scrollTo({ top: index * rowHeight, behavior: smooth ? "smooth" : "auto" });
+      paintWheel(index);
+    }
+
+    function closePicker(restore) {
+      if (restore) moveTo(Number(select.value), false);
+      picker.classList.remove("is-open");
+      trigger.setAttribute("aria-expanded", "false");
+    }
+
+    function openPicker() {
+      document.querySelectorAll(".inline-picker.is-open").forEach((other) => {
+        other.classList.remove("is-open");
+        const otherTrigger = other.parentElement && other.parentElement.querySelector(".number-choice");
+        if (otherTrigger) otherTrigger.setAttribute("aria-expanded", "false");
+      });
+      draftValue = Number(select.value);
+      picker.classList.add("is-open");
+      trigger.setAttribute("aria-expanded", "true");
+      moveTo(draftValue, false);
+      playPickerMotion(true);
+      wheel.focus({ preventScroll: true });
+    }
+
+    trigger.addEventListener("click", () => {
+      if (picker.classList.contains("is-open")) closePicker(true);
+      else openPicker();
+    });
+
+    wheel.addEventListener("scroll", () => {
+      if (scrollFrame) cancelAnimationFrame(scrollFrame);
+      scrollFrame = requestAnimationFrame(() => {
+        const index = Math.round(wheel.scrollTop / rowHeight);
+        paintWheel(index);
+      });
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(() => {
+        const index = Math.max(0, Math.min(max - min, Math.round(wheel.scrollTop / rowHeight)));
+        moveTo(min + index, true);
+      }, 95);
+    }, { passive: true });
+
+    options.addEventListener("click", (event) => {
+      const item = event.target.closest(".wheel-option");
+      if (item) moveTo(Number(item.dataset.value), true);
+    });
+
+    wheel.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        moveTo(draftValue + (event.key === "ArrowDown" ? 1 : -1), true);
+      } else if (event.key === "Enter") {
+        event.preventDefault();
+        confirm.click();
+      } else if (event.key === "Escape") {
+        event.preventDefault();
+        closePicker(true);
+      }
+    });
+
+    confirm.addEventListener("click", () => {
       const shouldRecalculate = calculationHasRun;
+      select.value = String(draftValue);
+      valueText.textContent = Number(select.value).toLocaleString("en-US");
+      closePicker(false);
       playTick();
+      playPickerMotion(false);
       clearResults();
       message.textContent = "";
+      select.dispatchEvent(new Event("change", { bubbles: true }));
       if (shouldRecalculate) calculate();
     });
-    return { hiddenValue: select, container: select };
+
+    cancel.addEventListener("click", () => {
+      closePicker(true);
+      playPickerMotion(false);
+    });
+
+    valueText.textContent = Number(select.value).toLocaleString("en-US");
+    paintWheel(initialValue - min);
+    return { hiddenValue: select, container: wrap };
   }
   function format(value) {
     return numberFormat.format(Number(value.toFixed(2)));
