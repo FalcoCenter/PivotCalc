@@ -208,7 +208,8 @@
     }
     .summary-title { color:#f1d28e; font-size:14px; font-weight:bold; margin-bottom:8px; }
     .details { color:var(--muted); font-size:13px; line-height:2; overflow-wrap:anywhere; }
-    .assumption { margin-top:11px; padding:10px 12px; border-right:3px solid var(--soil); background:#49362233; color:#d5c1a9; font-size:11px; line-height:1.8; border-radius:8px; }
+    .flow-disclaimer { margin:14px 0 0; padding:12px 15px; border-right:3px solid var(--gold); background:linear-gradient(110deg,#4936222b,#102b353d); color:#d8c9ad; font-size:12px; line-height:2; border-radius:9px; }
+    footer .flow-disclaimer { margin:0 auto 12px; max-width:850px; text-align:center; }
     .app-download {
       position:relative; overflow:hidden; display:grid; grid-template-columns:1.3fr .7fr;
       gap:22px; align-items:center; padding:25px; margin:20px 0 12px;
@@ -538,7 +539,7 @@
         </div>
       </article>
     </div>
-    <div class="assumption">أساس التقدير: 10 لتر/ثانية لكل برج، مع إضافة 5 لتر/ثانية فاقدًا تقديريًا لكل جهاز. هذه قيمة افتراضية وليست قياسًا فعليًا للتصرف.</div>
+    <p class="flow-disclaimer">النتائج تقديرية وإرشادية، ولا تُغني عن قياس التصرف الفعلي أو مراجعة التصميم الهيدروليكي. كما لا يُمثّل التقدير قيمة للضغط التشغيلي الحالي، إذ يتغير ضغط الشبكة وفقًا لظروف التشغيل وحالة شبكة الري ومتطلبات الري.</p>
   </section>
 
   <section class="app-download modern-app" aria-labelledby="app-download-heading">
@@ -575,7 +576,7 @@
 
   <footer>
     Pivotcalc · أداة مساعدة لتقدير تصرف أجهزة الري المحوري<br>
-    النتائج تقديرية ولا تغني عن قياس التصرف الفعلي أو مراجعة التصميم الهيدروليكي.
+    <p class="flow-disclaimer">النتائج تقديرية وإرشادية، ولا تُغني عن قياس التصرف الفعلي أو مراجعة التصميم الهيدروليكي. كما لا يُمثّل التقدير قيمة للضغط التشغيلي الحالي، إذ يتغير ضغط الشبكة وفقًا لظروف التشغيل وحالة شبكة الري ومتطلبات الري.</p>
     <div class="developer-credit"><span>Implemented by</span><strong>Falco-center</strong></div>
   </footer>
 </main>
